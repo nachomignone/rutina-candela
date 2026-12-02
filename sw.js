@@ -1,5 +1,5 @@
 /* Cache para uso sin señal. Subí el número de versión al actualizar la rutina. */
-const V = "rutina-v10";
+const V = "rutina-v11";
 const FILES = ["./","index.html","manifest.webmanifest","icon-180.png","icon-192.png","icon-512.png",
   "fonts/barlow-600.woff2","fonts/barlow-700.woff2","fonts/figtree-400.woff2","fonts/figtree-500.woff2","fonts/figtree-600.woff2","fonts/figtree-700.woff2"];
 self.addEventListener("install", e => { e.waitUntil(caches.open(V).then(c => c.addAll(FILES)).then(() => self.skipWaiting())); });
