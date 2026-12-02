@@ -180,6 +180,16 @@ nav.tabs button[aria-current="page"]{color:var(--pitch)}
 #toast{position:fixed;left:50%;top:calc(14px + env(safe-area-inset-top));transform:translateX(-50%);z-index:40;background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:99px;font-weight:600;display:none;max-width:90%;text-align:center}
 #toast.on{display:block}
 @media (prefers-reduced-motion: reduce){*{transition:none!important;animation:none!important}}
+.fb{display:none;border-top:1px dashed var(--line);padding-top:10px;flex-direction:column;gap:10px}
+.ex.complete .fb{display:flex}
+.fbt{font-weight:700;font-size:14px}
+.fbq{display:flex;flex-direction:column;gap:6px}
+.fbq>span{font-size:13px;color:var(--muted)}
+.fbo{display:flex;gap:8px;flex-wrap:wrap}
+.fbb{flex:1 1 0;min-height:44px;border:1px solid var(--line);background:var(--surface);border-radius:12px;padding:0 12px;font-weight:600}
+.fbb[aria-pressed="true"]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.fbb.warn[aria-pressed="true"]{background:var(--hot);border-color:var(--hot);color:var(--pitch-ink)}
+.fbnote{font-size:13px;background:var(--hot-soft);border-radius:10px;padding:8px 10px}
 </style>
 </head>
 <body>
@@ -368,7 +378,7 @@ var KEY="cande_rutina_v1";
 var S={week:1,sid:"ua",express:false,log:{},fin:{},hist:[]};
 try{var raw=localStorage.getItem(KEY); if(raw){var o=JSON.parse(raw); for(var k in o) S[k]=o[k];}}catch(e){}
 function save(){try{localStorage.setItem(KEY,JSON.stringify(S));}catch(e){}}
-if(!SESS[S.sid])S.sid="ua"; if(!S.hist)S.hist=[];
+if(!SESS[S.sid])S.sid="ua"; if(!S.hist)S.hist=[]; if(!S.fb)S.fb={};
 var view="inicio"; var openHow={};
 
 /* ---------- HELPERS ---------- */
@@ -401,7 +411,7 @@ function render(){
   var app=document.getElementById("app");
   app.innerHTML = view==="inicio"?vInicio():view==="sesion"?vSesion():vGuia();
   document.querySelectorAll("nav.tabs button").forEach(function(b){ if(b.dataset.go===view) b.setAttribute("aria-current","page"); else b.removeAttribute("aria-current"); });
-  bind();
+  bind();bindFb();
 }
 function nextMain(){var order=["ua","la","ub","lb"],last=null;for(var i=S.hist.length-1;i>=0;i--){if(order.indexOf(S.hist[i].sid)>-1){last=S.hist[i].sid;break;}} return last?order[(order.indexOf(last)+1)%4]:"ua";}
 function vInicio(){
@@ -414,6 +424,7 @@ function vInicio(){
   h+='<section class="card phase" aria-label="Fase actual"><div class="stepper"><button type="button" data-wk="-1" aria-label="Semana anterior"'+(S.week<=1?" disabled":"")+'>‹</button><div class="wk"><small>'+p.w+'</small><b>Semana '+S.week+'</b></div><button type="button" data-wk="1" aria-label="Semana siguiente"'+(S.week>=12?" disabled":"")+'>›</button></div>';
   h+='<h2>'+p.n+'</h2><p>'+p.txt+'</p><div class="rules"><div><b>'+p.days+'</b><small>días: 4 base + 1 opcional</small></div><div><b>'+p.sets+'</b><small>series por ejercicio</small></div><div><b>'+p.rir+'</b><small>RIR (reps en reserva)</small></div></div></section>';
   h+='<div class="stat"><div><b>'+done+'/4</b><small>sesiones de esta semana</small></div><div><b>'+total+'</b><small>sesiones en total</small></div></div>';
+  h+=fbCard();
   if(done>=3&&S.week<12) h+='<section class="card"><b>'+(done>=4?"Semana completa":"Buena semana: "+done+" de 4 sesiones")+'</b><p class="muted" style="margin:4px 0 10px">Cuando cerrás tu semana, pasá a la siguiente para que el plan avance.</p><button type="button" class="btn2" data-wk="1">Pasar a la semana '+(S.week+1)+'</button></section>';
   h+='<div class="eyebrow">Semana ideal</div><div class="week">';
   for(var d=0;d<5;d++){
@@ -444,6 +455,7 @@ function vSesion(){
     var allDone=ns>0&&lg.every(function(x){return x.done;});
     h+='<article class="ex'+(e.g?" ss":"")+(allDone?" complete":"")+'" data-ex="'+e.id+'">';
     h+='<div class="top"><div class="num">'+n+'</div><div style="flex:1;min-width:0">'+(first?'<div class="sstag">Superserie: alterná series sin descanso</div>':'')+'<h3>'+e.n+(e.ess?'<span class="star" title="Esencial">★</span>':'')+'</h3><div class="tags"><span class="tag big">'+(e.cardio?ns+' rondas':ns+' × '+e.reps)+'</span>'+(e.cardio?'<span class="tag">'+e.reps+'</span>':'')+(e.rir!=="—"?'<span class="tag">RIR '+rirFor(e,S.week)+'</span>':'')+'<span class="tag">Descanso '+e.rest+'</span></div></div><button type="button" class="info" data-info="'+e.id+'" aria-label="Cómo se hace: '+esc(e.n)+'">i</button></div>';
+    var fn=fbNote(e); if(fn) h+='<div class="fbnote">'+fn+'</div>';
     if(!e.cardio){
       h+='<div class="log"><div class="set" style="margin-bottom:-2px"><span></span><label>kg</label><label>reps o seg</label><span></span></div>';
       lg.forEach(function(x,i){
@@ -456,7 +468,7 @@ function vSesion(){
       lg.forEach(function(x,i){h+='<div class="set" style="grid-template-columns:70px 1fr 52px"><span class="n">Ronda '+(i+1)+'</span><span></span><button type="button" class="ck" data-ck="'+i+'" aria-pressed="'+!!x.done+'" aria-label="Ronda '+(i+1)+' hecha">'+(x.done?"✓":"")+'</button></div>';});
       h+='</div>';
     }
-    h+='</article>';
+    h+=fbHtml(e);h+='</article>';
   });
   var fin=S.fin[key(S.week,S.sid)];
   h+='<button type="button" class="cta'+(fin?" done":"")+'" data-finish>'+(fin?"Sesión marcada como hecha ✓ (tocá para deshacer)":"Terminé la sesión")+'</button>';
@@ -473,11 +485,50 @@ function vGuia(){
   h+=box("const","Para que sea constante y divertida",'<ul><li><b>Días y horario fijos.</b> Lo que está en el calendario se hace; lo que no, se negocia.</li><li><b>Nunca faltes dos veces seguidas.</b> Una falta es un descanso; dos son el comienzo de dejar.</li><li><b>La versión express cuenta.</b> Treinta y cinco minutos reales valen más que una sesión perfecta que no hacés.</li><li><b>Mínimo viable:</b> tres sesiones por semana ya es una semana ganada.</li><li><b>Playlist propia</b> para entrenar, y si se puede, ir acompañada.</li><li><b>Mirá el registro.</b> Ver que subiste un kilo o una repetición es el mejor motivador.</li></ul><p><b>Hitos para celebrar:</b></p><ul><li>Semana 4: cuatro semanas completas. Elegí un premio.</li><li>Semana 8: flexiones inclinadas con el apoyo más bajo y dominada asistida con menos ayuda.</li><li>Semana 12: compará tus marcas con las de la semana 1.</li></ul>');
   h+=box("rec","Recuperación y comida",'<ul><li><b>Proteína:</b> apuntá a 1,6–2 g por kilo de peso al día, repartidos en 3 o 4 comidas.</li><li><b>Comer suficiente.</b> Para construir músculo hay que darle energía al cuerpo. Entrenar no es para comer de menos.</li><li><b>Dormir 7–9 horas.</b> Ahí es donde se asimila el entrenamiento.</li><li><b>Agua</b> a lo largo del día y antes de entrenar.</li></ul>');
   h+=box("stop","Cuándo frenar",'<ul><li>Dolor articular o molestia aguda: detené el ejercicio y elegí una variante tolerable.</li><li>Mareo, falta de aire fuera de lo normal o malestar: cortá la sesión.</li><li>Dos sesiones seguidas con peor rendimiento que de costumbre: hacé una semana de descarga.</li><li>Si hay poco tiempo, priorizá los ejercicios con ★. No compenses lo que salteás duplicando series.</li></ul>');
+  h+=box("opinion","Tu opinión de cada ejercicio",'<p>Cuando terminás todas las series de un ejercicio, aparecen dos preguntas: <b>qué tal la dificultad</b> y <b>si sentiste el músculo trabajar</b>. También podés marcar si algo te molestó.</p><ul><li>Si te resulta fácil, la app te sugiere subir el peso.</li><li>Si dos veces seguidas no lo sentís, o si te molestó, te propone otra opción.</li><li>Desde Inicio podés mandarle el resumen a Nacho para ajustar la rutina a vos.</li></ul><p class="hint">Tus respuestas quedan en este teléfono y solo se envían si tocás el botón.</p>');
   h+=box("exp","Copia de seguridad del registro",'<p class="hint">Tu registro se guarda en este teléfono. Si borrás los datos del navegador o cambiás de celular, se pierde. Copialo de vez en cuando.</p><button type="button" class="btn2" data-export>Generar copia</button><textarea id="export" readonly aria-label="Registro" style="display:none"></textarea><button type="button" class="btn2" data-reset style="color:var(--hot)">Borrar todo mi registro</button>');
   return h;
 }
 
 /* ---------- EVENTS ---------- */
+function fbGet(id,create){var k=key(S.week,id);if(create&&!S.fb[k])S.fb[k]={};return S.fb[k];}
+function fbPast(id){var r=[];for(var w=S.week-1;w>=1;w--){var f=S.fb[key(w,id)];if(f&&Object.keys(f).length)r.push(f);}return r;}
+function fbEntries(){var m={};Object.keys(S.fb).sort(function(a,b){return parseInt(a)-parseInt(b);}).forEach(function(k){var id=k.split("|")[1],f=S.fb[k];if(f&&Object.keys(f).length)(m[id]=m[id]||[]).push(f);});return m;}
+function fbSessions(){return Object.keys(S.fin).length;}
+var FBWHO="Candela";
+/* ---------- FEEDBACK ---------- */
+var FBQ=[{k:"dif",t:"¿Qué tal la dificultad?",o:[["f","Fácil"],["j","Justa"],["d","Difícil"]]},{k:"mus",t:"¿Sentiste el músculo trabajar?",o:[["s","Sí"],["p","Poco"],["n","No"]]}];
+var FBL={dif:{f:"Fácil",j:"Justa",d:"Difícil"},mus:{s:"Sí",p:"Poco",n:"No"}};
+function fbHtml(ex){var f=fbGet(ex.id)||{},h='<div class="fb"><div class="fbt">¿Cómo te fue con este ejercicio?</div>';
+  FBQ.forEach(function(q){h+='<div class="fbq"><span>'+q.t+'</span><div class="fbo" role="group" aria-label="'+q.t+'">';q.o.forEach(function(o){h+='<button type="button" class="fbb" data-fb="'+q.k+'" data-v="'+o[0]+'" aria-pressed="'+(f[q.k]===o[0])+'">'+o[1]+'</button>';});h+='</div></div>';});
+  h+='<div class="fbq"><div class="fbo"><button type="button" class="fbb warn" data-fb="dol" data-v="1" aria-pressed="'+(f.dol==="1")+'">Me molestó o me dolió</button></div></div></div>';return h;}
+function fbAlt(ex){var a=ex.alt||"";return String(a).split(" · ")[0];}
+function fbNote(ex){var p=fbPast(ex.id);if(!p.length)return "";var a=p[0],b=p[1],alt=fbAlt(ex);
+  if(a.dol)return "La última vez te molestó. Probá con menos peso o elegí otra opción: "+alt+".";
+  if(a.mus==="n"&&b&&b.mus==="n")return "Dos veces seguidas dijiste que no lo sentís. Probá otra opción: "+alt+".";
+  if(a.mus==="n")return "La última vez no lo sentiste. Fijate en la técnica (tocá la i) o probá otra opción: "+alt+".";
+  if(a.dif==="f")return "La última vez te resultó fácil: probá subir un poco el peso.";
+  if(a.dif==="d")return "La última vez te costó: usá un peso un poco menor y cuidá la técnica.";
+  return "";}
+function fbCard(){if(!Object.keys(fbEntries()).length)return "";return '<section class="card"><b>Tu opinión de los ejercicios</b><p class="muted" style="margin:4px 0 10px">Mandale el resumen a Nacho para ajustar la rutina a vos. Solo se envía si tocás el botón.</p><button type="button" class="btn2" data-fbsend>Enviar resumen a Nacho</button></section>';}
+function fbReport(){var m=fbEntries(),rev=[],ok=[];
+  Object.keys(m).forEach(function(id){var ex=EX.filter(function(e){return e.id===id;})[0];if(!ex)return;var es=m[id];
+    function col(k){return es.map(function(f){return f[k]?FBL[k][f[k]]:"–";}).join(", ");}
+    var dol=es.filter(function(f){return f.dol;}).length,l=es[es.length-1],l2=es[es.length-2];
+    var bad=dol>0||l.mus==="n"||(l.mus==="p"&&l2&&l2.mus!=="s");
+    var ln=ex.n+" — dificultad: "+col("dif")+" · músculo: "+col("mus")+(dol?" · molestia: "+dol+(dol===1?" vez":" veces"):"");
+    (bad?rev:ok).push((bad?"⚠ ":"• ")+ln);});
+  var t="Resumen de entrenamiento · "+FBWHO+" · "+ds2()+"\nSesiones hechas: "+fbSessions()+"\n";
+  if(rev.length)t+="\nPARA REVISAR\n"+rev.join("\n")+"\n";
+  if(ok.length)t+="\nVAN BIEN\n"+ok.join("\n")+"\n";
+  return t;}
+function ds2(){var d=new Date(),p=function(n){return n<10?"0"+n:""+n;};return p(d.getDate())+"/"+p(d.getMonth()+1)+"/"+d.getFullYear();}
+function fbSend(){var t=fbReport();
+  function cp(){try{navigator.clipboard.writeText(t).then(function(){toast("Copiado. Pegalo en WhatsApp.");},function(){toast("No se pudo copiar.");});}catch(e){toast("No se pudo copiar.");}}
+  if(navigator.share){navigator.share({title:"Resumen de entrenamiento",text:t}).catch(function(err){if(err&&err.name!=="AbortError")cp();});}else cp();}
+function bindFb(){var app=document.getElementById("app");
+  app.querySelectorAll("[data-fb]").forEach(function(b){b.onclick=function(){var id=b.closest("article.ex").dataset.ex,k=b.dataset.fb,v=b.dataset.v,f=fbGet(id,true);if(f[k]===v)delete f[k];else f[k]=v;save();b.parentNode.querySelectorAll(".fbb").forEach(function(x){x.setAttribute("aria-pressed",f[x.dataset.fb]===x.dataset.v);});};});
+  app.querySelectorAll("[data-fbsend]").forEach(function(b){b.onclick=fbSend;});}
 function bind(){
   var app=document.getElementById("app");
   app.querySelectorAll("[data-wk]").forEach(function(b){b.onclick=function(){S.week=Math.max(1,Math.min(12,S.week+Number(b.dataset.wk)));save();render();window.scrollTo(0,0);};});
@@ -500,7 +551,7 @@ function bind(){
     Object.keys(S.log).sort().forEach(function(k){var p=k.split("|"),ex=EX.filter(function(e){return e.id===p[1];})[0]; if(!ex)return; var s=S.log[k].filter(function(x){return x.kg!==""||x.reps!=="";}).map(function(x){return (x.kg!==""?x.kg+"kg":"")+"x"+x.reps;}).join(", "); if(s) lines.push("Sem "+p[0]+" · "+SESS[ex.se].name+" · "+ex.n+": "+s);});
     ta.value=lines.length?lines.join("\n"):"Todavía no hay registros."; ta.style.display="block"; ta.select();
     try{navigator.clipboard.writeText(ta.value).then(function(){toast("Copiado");},function(){toast("Seleccioná el texto y copialo");});}catch(e){toast("Seleccioná el texto y copialo");}};});
-  app.querySelectorAll("[data-reset]").forEach(function(b){b.onclick=function(){ if(b.dataset.arm){S.log={};S.fin={};save();toast("Registro borrado");render();} else {b.dataset.arm="1";b.textContent="Tocá otra vez para confirmar";} };});
+  app.querySelectorAll("[data-reset]").forEach(function(b){b.onclick=function(){ if(b.dataset.arm){S.log={};S.fin={};S.fb={};save();toast("Registro borrado");render();} else {b.dataset.arm="1";b.textContent="Tocá otra vez para confirmar";} };});
 }
 var lastFocus=null;
 function openInfo(id){
