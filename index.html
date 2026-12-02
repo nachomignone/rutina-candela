@@ -676,7 +676,7 @@ function go(v){view=v;try{history.replaceState(null,"","#"+v);}catch(e){} render
 document.querySelectorAll("nav.tabs button").forEach(function(b){b.onclick=function(){go(b.dataset.go);};});
 window.addEventListener("hashchange",function(){var h=location.hash.replace("#",""); if(["inicio","sesion","guia"].indexOf(h)>-1&&h!==view){view=h;render();}});
 (function(){var h=location.hash.replace("#",""); if(["inicio","sesion","guia"].indexOf(h)>-1) view=h; render();})();
-if("serviceWorker" in navigator){window.addEventListener("load",function(){try{navigator.serviceWorker.register("sw.js").catch(function(){});}catch(e){}});}
+if("serviceWorker" in navigator){window.addEventListener("load",function(){try{navigator.serviceWorker.register("sw.js",{updateViaCache:"none"}).then(function(r){document.addEventListener("visibilitychange",function(){if(document.visibilityState==="visible"){try{r.update();}catch(e){}}});}).catch(function(){});var had=!!navigator.serviceWorker.controller,done=false;navigator.serviceWorker.addEventListener("controllerchange",function(){if(had&&!done){done=true;location.reload();}});}catch(e){}});}
 </script>
 </body>
 </html>
