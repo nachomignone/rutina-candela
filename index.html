@@ -1,0 +1,505 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Rutina de Candela</title>
+<meta name="theme-color" content="#1B6B45">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Rutina">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icon-180.png">
+<style>
+@font-face{font-family:'Barlow Condensed';font-weight:600;font-style:normal;font-display:swap;src:url(fonts/barlow-600.woff2) format('woff2')}
+@font-face{font-family:'Barlow Condensed';font-weight:700;font-style:normal;font-display:swap;src:url(fonts/barlow-700.woff2) format('woff2')}
+@font-face{font-family:'Figtree';font-weight:400;font-style:normal;font-display:swap;src:url(fonts/figtree-400.woff2) format('woff2')}
+@font-face{font-family:'Figtree';font-weight:500;font-style:normal;font-display:swap;src:url(fonts/figtree-500.woff2) format('woff2')}
+@font-face{font-family:'Figtree';font-weight:600;font-style:normal;font-display:swap;src:url(fonts/figtree-600.woff2) format('woff2')}
+@font-face{font-family:'Figtree';font-weight:700;font-style:normal;font-display:swap;src:url(fonts/figtree-700.woff2) format('woff2')}
+/* Layout idea: mobile app. Bottom tabs, one scrolling column, exercise cards with a log built in. Pitch green + ball orange. */
+:root{
+  --bg:#EEF2EE; --surface:#FFFFFF; --surface2:#E2EAE4; --ink:#12201A; --muted:#55645B; --line:#CDD8CF;
+  --pitch:#1B6B45; --pitch-ink:#FFFFFF; --hot:#D9480F; --hot-soft:#FDE6DB;
+  --font-display:'Barlow Condensed','Arial Narrow',Impact,sans-serif;
+  --font-body:'Figtree',system-ui,-apple-system,'Segoe UI',sans-serif;
+  color-scheme:light;
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --bg:#0C1511; --surface:#14201A; --surface2:#1C2B23; --ink:#E7F0EA; --muted:#9DB1A5; --line:#27382F;
+    --pitch:#4CC38A; --pitch-ink:#07140D; --hot:#FF8A57; --hot-soft:#3A2218; color-scheme:dark;
+  }
+}
+:root[data-theme="dark"]{
+  --bg:#0C1511; --surface:#14201A; --surface2:#1C2B23; --ink:#E7F0EA; --muted:#9DB1A5; --line:#27382F;
+  --pitch:#4CC38A; --pitch-ink:#07140D; --hot:#FF8A57; --hot-soft:#3A2218; color-scheme:dark;
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font-family:var(--font-body);font-size:16px;line-height:1.45;
+  padding-bottom:calc(92px + env(safe-area-inset-bottom));}
+.wrap{max-width:640px;margin:0 auto;padding:16px 16px 24px;padding-top:calc(16px + env(safe-area-inset-top));display:flex;flex-direction:column;gap:14px}
+h1,h2,h3{font-family:var(--font-display);font-weight:700;letter-spacing:.01em;margin:0;line-height:1.05;text-wrap:balance}
+button{font:inherit;color:inherit;cursor:pointer}
+:focus-visible{outline:3px solid var(--hot);outline-offset:2px;border-radius:6px}
+.eyebrow{font-size:12px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
+.muted{color:var(--muted)}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:16px}
+
+/* hero */
+.hero{display:flex;flex-direction:column;gap:6px;padding:6px 2px 2px}
+.hero h1{font-size:54px;text-transform:uppercase}
+.hero h1 span{color:var(--pitch)}
+.hero p{margin:0;color:var(--muted);max-width:46ch}
+
+/* phase card */
+.phase{background:var(--pitch);color:var(--pitch-ink);border:0;display:flex;flex-direction:column;gap:12px}
+.phase .stepper{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.phase .stepper button{width:44px;height:44px;border-radius:50%;border:2px solid currentColor;background:transparent;font-size:22px;line-height:1;display:grid;place-items:center}
+.phase .stepper button:disabled{opacity:.35}
+.phase .wk{text-align:center}
+.phase .wk b{display:block;font-family:var(--font-display);font-size:40px;line-height:1;text-transform:uppercase}
+.phase .wk small{font-size:13px;opacity:.85}
+.phase h2{font-size:26px;text-transform:uppercase}
+.phase p{margin:0;opacity:.92}
+.rules{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.rules div{background:rgba(255,255,255,.14);border-radius:12px;padding:10px 8px;text-align:center}
+:root[data-theme="dark"] .rules div, :root:not([data-theme="light"]) .rules div{background:rgba(0,0,0,.14)}
+.rules b{display:block;font-family:var(--font-display);font-size:26px;line-height:1}
+.rules small{font-size:12px;opacity:.9}
+
+/* week list */
+.week{display:flex;flex-direction:column;gap:8px}
+.day{display:grid;grid-template-columns:46px 1fr auto;gap:12px;align-items:center;width:100%;text-align:left;background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:12px 14px;min-height:64px}
+.day .d{font-family:var(--font-display);font-size:22px;text-transform:uppercase;color:var(--muted)}
+.day .t{font-weight:700}
+.day .s{font-size:14px;color:var(--muted)}
+.day.rest{background:transparent;border-style:dashed;min-height:52px;cursor:default}
+.day.opt{border-color:var(--hot)}
+.badge{font-size:12px;font-weight:700;border-radius:999px;padding:3px 9px;background:var(--surface2);white-space:nowrap}
+.badge.hot{background:var(--hot-soft);color:var(--hot)}
+.badge.ok{background:var(--pitch);color:var(--pitch-ink)}
+.stat{display:flex;gap:10px}
+.stat div{flex:1;background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:12px;text-align:center}
+.stat b{display:block;font-family:var(--font-display);font-size:34px;line-height:1}
+.stat small{color:var(--muted);font-size:13px}
+
+/* session */
+.chips{display:flex;gap:8px;overflow-x:auto;padding:2px 0 6px;scrollbar-width:none;scroll-snap-type:x proximity}
+.chips::-webkit-scrollbar{display:none}
+.chip{flex:0 0 auto;scroll-snap-align:start;border:1px solid var(--line);background:var(--surface);border-radius:999px;padding:9px 16px;font-weight:600;min-height:44px}
+.chip[aria-pressed="true"]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.shead h2{font-size:40px;text-transform:uppercase}
+.meta{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+.bar{height:8px;background:var(--surface2);border-radius:99px;overflow:hidden}
+.bar i{display:block;height:100%;background:var(--pitch);width:0;transition:width .25s}
+.toggle{display:flex;align-items:center;justify-content:space-between;gap:12px;width:100%;text-align:left;background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:12px 14px;min-height:56px}
+.toggle .sw{flex:0 0 auto;width:48px;height:28px;border-radius:99px;background:var(--surface2);border:1px solid var(--line);position:relative}
+.toggle .sw::after{content:"";position:absolute;top:2px;left:2px;width:22px;height:22px;border-radius:50%;background:var(--muted);transition:transform .2s}
+.toggle[aria-pressed="true"] .sw{background:var(--pitch);border-color:var(--pitch)}
+.toggle[aria-pressed="true"] .sw::after{transform:translateX(20px);background:var(--pitch-ink)}
+details.box{background:var(--surface);border:1px solid var(--line);border-radius:14px}
+details.box>summary{list-style:none;cursor:pointer;padding:14px;font-weight:700;display:flex;justify-content:space-between;align-items:center;min-height:52px}
+details.box>summary::-webkit-details-marker{display:none}
+details.box>summary::after{content:"+";font-size:22px;color:var(--muted);line-height:1}
+details.box[open]>summary::after{content:"–"}
+details.box .in{padding:0 14px 14px;display:flex;flex-direction:column;gap:10px}
+.in ul,.in ol{margin:0;padding-left:20px;display:flex;flex-direction:column;gap:6px}
+
+.ex{background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:14px;display:flex;flex-direction:column;gap:10px}
+.ex.ss{border-left:5px solid var(--hot)}
+.ex.complete{border-color:var(--pitch)}
+.ex .top{display:flex;gap:12px;align-items:flex-start}
+.num{flex:0 0 auto;width:34px;height:34px;border-radius:10px;background:var(--surface2);display:grid;place-items:center;font-family:var(--font-display);font-size:20px}
+.ex.complete .num{background:var(--pitch);color:var(--pitch-ink)}
+.ex h3{font-size:24px;text-transform:none;letter-spacing:0}
+.ex h3 .star{color:var(--hot);font-size:18px;margin-left:4px}
+.tags{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}
+.tag{font-size:13px;font-weight:600;background:var(--surface2);border-radius:8px;padding:3px 8px;font-variant-numeric:tabular-nums}
+.tag.big{background:var(--ink);color:var(--bg)}
+.sstag{font-size:11px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--hot)}
+.log{display:flex;flex-direction:column;gap:8px}
+.set{display:grid;grid-template-columns:52px 1fr 1fr 52px;gap:8px;align-items:center}
+.set label{font-size:12px;color:var(--muted);font-weight:600}
+.set input{width:100%;min-height:48px;border-radius:12px;border:1px solid var(--line);background:var(--bg);color:var(--ink);font:inherit;font-size:18px;font-weight:600;padding:0 12px;font-variant-numeric:tabular-nums}
+.set .n{font-family:var(--font-display);font-size:20px;color:var(--muted)}
+.set .ck{width:52px;height:48px;border-radius:12px;border:2px solid var(--line);background:var(--bg);font-size:22px;display:grid;place-items:center}
+.set .ck[aria-pressed="true"]{background:var(--pitch);border-color:var(--pitch);color:var(--pitch-ink)}
+.hint{font-size:13px;color:var(--muted)}
+.how{border-top:1px dashed var(--line);padding-top:6px}
+.how summary{cursor:pointer;font-weight:700;color:var(--pitch);min-height:44px;display:flex;align-items:center;list-style:none}
+.how summary::-webkit-details-marker{display:none}
+.how summary::after{content:" ▾";margin-left:6px}
+.how[open] summary::after{content:" ▴"}
+.how .in{display:flex;flex-direction:column;gap:12px;padding-top:4px}
+.how h4{margin:0 0 2px;font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
+.how p{margin:0}
+.how ol{margin:0;padding-left:20px;display:flex;flex-direction:column;gap:4px}
+.vid{display:inline-flex;align-items:center;gap:6px;min-height:44px;font-weight:700;color:var(--hot);text-decoration:none}
+.cta{width:100%;min-height:56px;border-radius:14px;border:0;background:var(--pitch);color:var(--pitch-ink);font-weight:700;font-size:17px}
+.cta.done{background:var(--surface2);color:var(--ink);border:1px solid var(--line)}
+.next{display:flex;flex-direction:column;gap:8px}
+.next h2{font-size:40px;text-transform:uppercase}
+.next p{margin:0}
+.day.today{border:2px solid var(--pitch)}
+.note{background:var(--hot-soft);border-radius:12px;padding:12px 14px;font-size:15px}
+
+/* guide */
+.guide h2{font-size:34px;text-transform:uppercase}
+table.rir{width:100%;border-collapse:collapse;font-size:15px}
+table.rir td,table.rir th{padding:8px 6px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}
+table.rir th{font-size:12px;letter-spacing:.06em;text-transform:uppercase;color:var(--muted)}
+.table-scroll{overflow-x:auto}
+textarea#export{width:100%;min-height:140px;border-radius:12px;border:1px solid var(--line);background:var(--bg);color:var(--ink);font:13px/1.4 ui-monospace,Menlo,monospace;padding:10px}
+.btn2{min-height:48px;border-radius:12px;border:1px solid var(--line);background:var(--surface);padding:0 16px;font-weight:700}
+
+/* nav + timer + toast */
+nav.tabs{position:fixed;left:0;right:0;bottom:0;z-index:20;background:var(--surface);border-top:1px solid var(--line);display:flex;padding-bottom:env(safe-area-inset-bottom)}
+nav.tabs button{flex:1;min-height:64px;border:0;background:transparent;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;font-size:13px;font-weight:600;color:var(--muted)}
+nav.tabs button svg{width:24px;height:24px;stroke:currentColor;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+nav.tabs button[aria-current="page"]{color:var(--pitch)}
+#timer{position:fixed;left:12px;right:12px;bottom:calc(76px + env(safe-area-inset-bottom));z-index:30;max-width:616px;margin:0 auto;background:var(--ink);color:var(--bg);border-radius:16px;padding:10px 14px;display:none;align-items:center;gap:12px}
+#timer.on{display:flex}
+#timer .t{font-family:var(--font-display);font-size:38px;line-height:1;font-variant-numeric:tabular-nums;min-width:80px}
+#timer .l{flex:1;min-width:0;font-size:14px;line-height:1.25;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#timer button{min-width:44px;min-height:44px;border-radius:10px;border:1px solid currentColor;background:transparent;font-weight:700;padding:0 12px}
+#timer.end{background:var(--hot);color:#fff}
+#toast{position:fixed;left:50%;top:calc(14px + env(safe-area-inset-top));transform:translateX(-50%);z-index:40;background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:99px;font-weight:600;display:none;max-width:90%;text-align:center}
+#toast.on{display:block}
+@media (prefers-reduced-motion: reduce){*{transition:none!important;animation:none!important}}
+</style>
+</head>
+<body>
+<div id="toast" role="status" aria-live="polite"></div>
+<main class="wrap" id="app"></main>
+<div id="timer" role="timer" aria-live="off"><div class="t" id="tt">0:00</div><div class="l" id="tl">Descanso</div><button type="button" id="tsub" aria-label="Restar 15 segundos">−15</button><button type="button" id="tadd" aria-label="Sumar 15 segundos">+15</button><button type="button" id="tx" aria-label="Cerrar temporizador">✕</button></div>
+<nav class="tabs" aria-label="Secciones">
+  <button type="button" data-go="inicio"><svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="17" rx="3"/><path d="M3 9h18M8 2v4M16 2v4"/></svg>Semana</button>
+  <button type="button" data-go="sesion"><svg viewBox="0 0 24 24"><path d="M6 8v8M18 8v8M3 10v4M21 10v4M6 12h12"/></svg>Entrenar</button>
+  <button type="button" data-go="guia"><svg viewBox="0 0 24 24"><path d="M4 5a2 2 0 0 1 2-2h13v16H6a2 2 0 0 0-2 2z"/><path d="M4 21V5M9 8h6"/></svg>Guía</button>
+</nav>
+
+<script>
+/* ---------- DATA ---------- */
+var SESS = {
+  ua:{name:"Upper A", focus:"Espalda + pecho", dur:"50–60 min", day:"Lunes", blurb:"Tirones verticales y empujes de pecho, con hombros y brazos al final. Es la sesión que más pesa en el objetivo de desarrollar el torso.",
+      warm:["5–7 min de cinta o bici suave, sin llegar a cansarte.","Rotaciones de hombro con banda o sin peso: 10 hacia cada lado.","Apertura de banda (band pull-apart): 15 repeticiones.","Gato-camello en cuadrupedia: 8 repeticiones lentas.","Aproximación: 1–3 series del primer ejercicio, subiendo el peso de a poco. No cuentan como series de trabajo."]},
+  la:{name:"Lower A", focus:"Cuádriceps + glúteos + cadera lateral", dur:"45–55 min", day:"Martes", blurb:"Piernas y glúteos con carga firme, más trabajo de la cara interna y externa de la cadera para que quede estable y fuerte.",
+      warm:["5–7 min de cinta o bici suave.","Puente de glúteos: 12 repeticiones, apretando arriba.","Sentadilla sin peso: 10 repeticiones.","Caminata lateral con banda: 10 pasos hacia cada lado.","Aproximación: 1–3 series de la sentadilla, subiendo el peso de a poco."]},
+  ub:{name:"Upper B", focus:"Espalda + hombros + brazos", dur:"50–60 min", day:"Jueves", blurb:"Segunda dosis de torso: tirones horizontales, press de hombros y más brazos. Los hombros pasan a ser los protagonistas.",
+      warm:["5–7 min de cinta o bici suave.","Rotaciones de hombro: 10 hacia cada lado.","Apertura de banda (band pull-apart): 15 repeticiones.","Remo con banda liviana: 12 repeticiones.","Aproximación: 1–3 series del primer ejercicio, subiendo el peso de a poco."]},
+  lb:{name:"Lower B", focus:"Glúteos + femorales + un solo lado", dur:"45–55 min", day:"Viernes", blurb:"Parte de atrás de la pierna y trabajo de una pierna por vez, que mejora el equilibrio y la fuerza pareja entre ambos lados.",
+      warm:["5–7 min de cinta o bici suave.","Bisagra de cadera sin peso: 10 repeticiones.","Puente de glúteos a una pierna: 8 por lado.","Balanceo de pierna hacia adelante y atrás: 10 por lado.","Aproximación: 1–3 series del peso muerto rumano, subiendo el peso de a poco."]},
+  o1:{name:"Opcional A", focus:"Torso pump + core", dur:"35–40 min", day:"Miércoles", blurb:"Para el día que vayas de más. Brazos, hombros y pecho con cargas livianas, core y, si querés, intervalos al final. Se hace sin llegar al fallo.",
+      warm:["5 min de caminata o bici suave.","Rotaciones de hombro: 10 hacia cada lado.","Una serie liviana de flexiones inclinadas para entrar en calor."]},
+  o2:{name:"Opcional B", focus:"Glúteos + core liviano", dur:"30–35 min", day:"Miércoles", blurb:"Alternativa al Opcional A, cuando las piernas piden movimiento y el torso viene cansado. Corta, liviana y sin buscar récords.",
+      warm:["5 min de caminata o bici suave.","Puente de glúteos: 12 repeticiones.","Caminata lateral con banda: 10 pasos hacia cada lado."]}
+};
+
+/* s=series, reps, rir, rest, ess=esencial (versión express), g=superserie, from=semana desde la que aparece */
+var EX = [
+ {id:"ua1",se:"ua",n:"Jalón al pecho (agarre neutro o medio)",ess:1,s:3,reps:"8–12",rir:"2–3",rest:"90–120 s",
+  m:"Dorsales (los músculos anchos de la espalda) con ayuda de bíceps.",
+  how:["Sentate firme con los muslos bajo el rodillo. Agarrá la barra un poco más ancha que los hombros.","Sacá pecho y llevá los codos hacia los bolsillos hasta que la barra roce la parte alta del pecho.","Subí lento, en 2–3 segundos, sin soltar la tensión."],
+  feel:"Trabajo en los costados de la espalda, no en los antebrazos ni en el cuello.",err:"Tirar detrás de la nuca, balancear el torso, encoger los hombros.",
+  alt:"Dominada asistida · jalón unilateral en polea",tip:"Meta a largo plazo: una dominada sin asistencia. Cuando completes 12 reps en todas las series, subí el peso.",q:"jalon al pecho tecnica"},
+ {id:"ua2",se:"ua",n:"Press de pecho en máquina",ess:1,s:3,reps:"8–12",rir:"2–3",rest:"90–120 s",
+  m:"Pecho, tríceps y parte delantera del hombro.",
+  how:["Ajustá el asiento para que las manijas queden a la altura de la mitad del pecho.","Apoyá la espalda, juntá suave los omóplatos y empujá al frente.","Bajá en 2–3 segundos hasta sentir el estiramiento del pecho."],
+  feel:"El pecho hace el trabajo; los hombros acompañan sin dolor.",err:"Despegar la espalda del respaldo, bloquear los codos con fuerza, recorrido que duele.",
+  alt:"Press banca con mancuernas · multipower",tip:"Mejor menos peso con buen recorrido que mucho peso con rebote."  ,q:"press de pecho en maquina tecnica"},
+ {id:"ua3",se:"ua",n:"Remo sentado en polea",ess:1,s:3,reps:"10–12",rir:"2–3",rest:"90 s",
+  m:"Espalda media y dorsales.",
+  how:["Pies apoyados, rodillas levemente flexionadas y espalda larga.","Tirá llevando los codos hacia atrás y juntá los omóplatos al final.","Volvé estirando los brazos sin encorvarte."],
+  feel:"Trabajo entre los omóplatos y en los costados de la espalda.",err:"Impulsarte con el cuerpo, subir los hombros, redondear la espalda al estirar.",
+  alt:"Remo en máquina · remo con pecho apoyado",tip:"Hacé una pausa de 1 segundo con los codos atrás: se nota enseguida.",q:"remo sentado en polea tecnica"},
+ {id:"ua4",se:"ua",n:"Press inclinado con mancuernas",s:2,reps:"8–12",rir:"2–3",rest:"90 s",
+  m:"Pecho superior, hombro delantero y tríceps.",
+  how:["Banco con inclinación baja o media, de 20° a 30°.","Mancuernas a la altura del pecho alto, codos a unos 45° del cuerpo.","Empujá hacia arriba y bajá con control."],
+  feel:"Parte alta del pecho trabajando.",err:"Inclinación excesiva (se vuelve un press de hombros), rebote abajo.",
+  alt:"Press inclinado en máquina · multipower",tip:"Empezá liviana: las mancuernas piden equilibrio y se agarra el truco en dos o tres sesiones.",q:"press inclinado mancuernas tecnica"},
+ {id:"ua5",se:"ua",n:"Elevación lateral",ess:1,s:3,reps:"12–15",rir:"1–2",rest:"60 s",
+  m:"Deltoides medio, el que da el hombro redondeado.",
+  how:["Mancuernas a los costados, codos levemente flexionados.","Subí hacia los lados hasta la altura de los hombros, como si vertieras una jarra.","Bajá lento."],
+  feel:"Quemazón en el costado del hombro, no en el cuello.",err:"Balancearte, encoger los trapecios, usar demasiado peso.",
+  alt:"Máquina lateral · polea unilateral",tip:"Se progresa con paciencia: pesos chicos y repeticiones limpias. Subir 1 kg ya es un avance.",q:"elevaciones laterales tecnica"},
+ {id:"ua6",se:"ua",n:"Tríceps en polea con cuerda",s:2,reps:"10–15",rir:"2",rest:"60 s",g:"A",
+  m:"Tríceps.",how:["Codos pegados al cuerpo.","Extendé los brazos separando un poco la cuerda al final.","Volvé lento sin que se muevan los hombros."],
+  feel:"Trabajo en la parte de atrás del brazo.",err:"Abrir los codos, balancear el cuerpo.",alt:"Barra recta en polea · extensión unilateral",tip:"Hacé una serie de tríceps y enseguida una de bíceps. Después descansás.",q:"triceps polea cuerda tecnica"},
+ {id:"ua7",se:"ua",n:"Curl de bíceps con mancuernas",s:2,reps:"10–12",rir:"2",rest:"60 s",g:"A",
+  m:"Bíceps.",how:["De pie, codos pegados a los costados.","Flexioná los codos sin mover los hombros.","Bajá en 2–3 segundos."],
+  feel:"Trabajo en la parte de adelante del brazo.",err:"Impulsarte con la espalda, llevar los codos hacia adelante.",alt:"Curl en polea · curl en máquina",tip:"Si el torso se mueve, el peso es demasiado.",q:"curl biceps mancuernas tecnica"},
+
+ {id:"la1",se:"la",n:"Sentadilla goblet (o multipower / hack)",ess:1,s:3,reps:"8–10",rir:"2–3",rest:"120 s",
+  m:"Cuádriceps y glúteos.",
+  how:["Sostené una mancuerna contra el pecho. Pies al ancho de hombros, puntas apenas hacia afuera.","Bajá con el torso erguido hasta donde mantengas el control.","Empujá el piso para subir."],
+  feel:"Piernas y glúteos trabajando, espalda tranquila.",err:"Rodillas hacia adentro, talones que se levantan, forzar la profundidad.",
+  alt:"Prensa · sentadilla en máquina hack",tip:"Si la mancuerna no alcanza, pasá a la máquina hack o al multipower.",q:"sentadilla goblet tecnica"},
+ {id:"la2",se:"la",n:"Hip thrust (máquina o barra)",ess:1,s:3,reps:"8–12",rir:"2–3",rest:"90–120 s",
+  m:"Glúteo mayor.",
+  how:["Apoyá la parte alta de la espalda en el banco, pies firmes.","Subí la cadera hasta que el cuerpo forme una línea del hombro a la rodilla.","Terminá apretando los glúteos, sin arquear la zona lumbar. Bajá controlada."],
+  feel:"Los glúteos queman, no la espalda baja.",err:"Hiperextender la espalda, despegar los pies, rebotar abajo.",
+  alt:"Glute drive · puente de glúteos con mancuerna",tip:"Es un ejercicio donde se puede subir mucho el peso: usá almohadilla en la barra.",q:"hip thrust tecnica"},
+ {id:"la3",se:"la",n:"Prensa 45°",ess:1,s:2,reps:"10–12",rir:"2–3",rest:"90 s",
+  m:"Cuádriceps y glúteos.",
+  how:["Espalda y pelvis apoyadas en el respaldo.","Bajá la plataforma hasta un rango cómodo y empujá sin bloquear la rodilla.","Rodillas siguiendo la línea de los pies."],
+  feel:"Piernas trabajando sin molestia en rodillas ni espalda baja.",err:"Despegar la pelvis, juntar las rodillas, bajar más de lo que permite la cadera.",
+  alt:"Hack squat · sentadilla en multipower",tip:"Pies más abajo en la plataforma ponen más énfasis en cuádriceps.",q:"prensa 45 tecnica"},
+ {id:"la4",se:"la",n:"Abducción de cadera en máquina",s:2,reps:"15–20",rir:"2",rest:"60 s",g:"C",
+  m:"Glúteo medio, estabilizador de la cadera.",how:["Espalda apoyada, abrí las rodillas contra la resistencia.","Hacé una pausa corta abierta.","Volvé controlando, sin dejar caer el peso."],
+  feel:"Trabajo en el costado del glúteo.",err:"Rebotar, usar impulso del tronco.",alt:"Abducción en polea · caminata lateral con banda",tip:"Hacé una serie de abducción y enseguida una de aducción.",q:"abduccion cadera maquina tecnica"},
+ {id:"la5",se:"la",n:"Aducción de cadera en máquina",s:2,reps:"12–15",rir:"2",rest:"60 s",g:"C",
+  m:"Aductores, la cara interna del muslo. Ayudan a estabilizar la cadera y las rodillas.",how:["Sentada, juntá las piernas contra la resistencia.","Hacé una pausa corta con las piernas juntas.","Abrí despacio, controlando."],
+  feel:"Trabajo en la cara interna del muslo.",err:"Abrir demasiado el rango al inicio, usar impulso.",alt:"Aducción en polea · plancha Copenhagen",tip:"Empezá con poco peso la primera semana: es una zona que no suele estar acostumbrada.",q:"aduccion cadera maquina tecnica"},
+ {id:"la6",se:"la",n:"Crunch en polea",s:2,reps:"10–15",rir:"2–3",rest:"60 s",
+  m:"Abdomen (recto abdominal).",how:["Arrodillada frente a la polea, sostené la cuerda junto a la cabeza.","Flexioná el tronco acercando las costillas a la pelvis.","Volvé lento sin soltar la tensión."],
+  feel:"Trabajo en el abdomen, no en los brazos ni en la cadera.",err:"Tirar con los brazos, convertirlo en una bisagra de cadera.",alt:"Crunch en máquina · crunch en colchoneta",tip:"Pensá en redondear la espalda, no en bajar la cabeza.",q:"crunch en polea tecnica"},
+
+ {id:"ub1",se:"ub",n:"Remo con pecho apoyado",ess:1,s:3,reps:"8–12",rir:"2–3",rest:"90–120 s",
+  m:"Espalda media y dorsales.",how:["Apoyá el pecho en el banco o en el pad.","Llevá los codos hacia atrás sin subir los hombros.","Volvé estirando por completo, controlada."],
+  feel:"Trabajo entre los omóplatos.",err:"Despegar el pecho del apoyo, impulsarte.",alt:"Remo sentado en polea · remo en máquina",tip:"Al estar apoyada, la espalda baja descansa: podés exigir más.",q:"remo con pecho apoyado tecnica"},
+ {id:"ub2",se:"ub",n:"Press de hombros (máquina o mancuernas)",ess:1,s:3,reps:"8–12",rir:"2–3",rest:"90 s",
+  m:"Hombros, tríceps y parte alta del pecho.",how:["Ajustá el asiento: manijas a la altura de los hombros.","Empujá hacia arriba sin arquear la espalda baja, con las costillas abajo.","Bajá en 2–3 segundos."],
+  feel:"Trabajo en los hombros, sin pellizco ni dolor.",err:"Arquear la espalda, subir los hombros hacia las orejas.",alt:"Press de hombros con mancuernas · landmine press",tip:"Si las mancuernas molestan al hombro, la máquina es más amigable.",q:"press de hombros maquina tecnica"},
+ {id:"ub3",se:"ub",n:"Jalón al pecho agarre supino o neutro",ess:1,s:2,reps:"10–12",rir:"2–3",rest:"90 s",
+  m:"Dorsales y bíceps.",how:["Agarre con las palmas hacia vos o enfrentadas.","Bajá los codos hacia los costados.","Subí controlada."],
+  feel:"Trabajo en los dorsales, con ayuda del bíceps.",err:"Balancearte, no completar el recorrido.",alt:"Jalón unilateral · dominada asistida",tip:"Variar el agarre respecto del lunes cambia el estímulo sin cambiar el ejercicio.",q:"jalon agarre supino tecnica"},
+ {id:"ub4",se:"ub",n:"Aperturas en peck deck o poleas",s:2,reps:"12–15",rir:"2",rest:"60–75 s",
+  m:"Pecho.",how:["Codos levemente flexionados y fijos.","Cerrá los brazos al frente, como un abrazo.","Volvé hasta sentir el estiramiento, sin forzar el hombro."],
+  feel:"Estiramiento y contracción en el pecho.",err:"Estirar demasiado el hombro, flexionar y extender los codos durante el movimiento.",alt:"Aperturas con mancuernas · press de pecho liviano",tip:"Es un ejercicio para sentir el pecho: poco peso y mucho control.",q:"aperturas peck deck tecnica"},
+ {id:"ub5",se:"ub",n:"Face pull",ess:1,s:2,reps:"12–15",rir:"2",rest:"60 s",
+  m:"Parte trasera del hombro y espalda alta. Cuida la salud del hombro.",how:["Polea a la altura de la cara, cuerda en las manos.","Tirá hacia la cara separando las manos.","Mantené los hombros bajos."],
+  feel:"Trabajo en la parte de atrás del hombro.",err:"Tirar hacia el pecho, encoger los hombros.",alt:"Pájaros en máquina · pájaros con mancuernas",tip:"Peso liviano. Si lo sentís en el cuello, bajalo.",q:"face pull tecnica"},
+ {id:"ub6",se:"ub",n:"Curl martillo",s:2,reps:"10–12",rir:"2",rest:"60 s",g:"B",
+  m:"Bíceps y antebrazo.",how:["Mancuernas con las palmas enfrentadas.","Flexioná los codos sin moverlos.","Bajá lento."],
+  feel:"Trabajo en el brazo y el antebrazo.",err:"Mover los codos, impulsarte con el torso.",alt:"Curl cuerda en polea · curl martillo alternado",tip:"Hacé una serie de curl y enseguida una de tríceps.",q:"curl martillo tecnica"},
+ {id:"ub7",se:"ub",n:"Extensión de tríceps sobre la cabeza",s:2,reps:"10–15",rir:"2",rest:"60 s",g:"B",
+  m:"Tríceps, en especial la cabeza larga.",how:["Sostené una mancuerna o la cuerda sobre la cabeza.","Codos apuntando al frente.","Extendé y volvé lento."],
+  feel:"Estiramiento fuerte en la parte de atrás del brazo.",err:"Abrir los codos, arquear la espalda.",alt:"Extensión con cuerda hacia abajo · máquina de tríceps",tip:"Usá un rango que no moleste al hombro.",q:"extension triceps sobre cabeza tecnica"},
+
+ {id:"lb1",se:"lb",n:"Peso muerto rumano con mancuernas",ess:1,s:3,reps:"8–10",rir:"2–3",rest:"120 s",
+  m:"Femorales y glúteos.",how:["Rodillas apenas flexionadas, mancuernas cerca de las piernas.","Llevá la cadera hacia atrás con la espalda neutra hasta sentir estirar atrás de los muslos.","Subí extendiendo la cadera."],
+  feel:"Estiramiento atrás del muslo y glúteos.",err:"Redondear la espalda, alejar las pesas, convertirlo en sentadilla.",alt:"Rumano con barra · pull-through en polea",tip:"Mirá el movimiento de costado en el espejo.",q:"peso muerto rumano mancuernas tecnica"},
+ {id:"lb2",se:"lb",n:"Sentadilla búlgara",ess:1,s:2,reps:"8–10 por pierna",rir:"2–3",rest:"90 s",
+  m:"Cuádriceps y glúteos, con equilibrio y estabilidad.",how:["Pie trasero apoyado en un banco, paso suficientemente largo.","Bajá en vertical, controlada.","Empujá con la pierna de adelante."],
+  feel:"La pierna de adelante trabaja, sin dolor de rodilla.",err:"Paso demasiado corto, perder el equilibrio, rebotar.",alt:"Zancada atrás · split squat en multipower",tip:"Si te cuesta el equilibrio, apoyá una mano en una barra.",q:"sentadilla bulgara tecnica"},
+ {id:"lb3",se:"lb",n:"Curl femoral sentado",ess:1,s:3,reps:"10–12",rir:"2–3",rest:"75–90 s",
+  m:"Femorales. Clave contra lesiones en la parte de atrás del muslo.",how:["Ajustá el eje y el rodillo.","Flexioná las rodillas sin despegar la cadera del asiento.","Volvé lento, en 2–3 segundos."],
+  feel:"Trabajo en la parte de atrás del muslo.",err:"Impulso, recorrido incompleto.",alt:"Curl femoral acostado · curl unilateral",tip:"La bajada lenta es lo que más fortalece.",q:"curl femoral sentado tecnica"},
+ {id:"lb4",se:"lb",n:"Patada de glúteo en polea",s:2,reps:"12–15 por pierna",rir:"2",rest:"60 s",
+  m:"Glúteo mayor.",how:["Con la pelvis estable, llevá la pierna hacia atrás desde la cadera.","Hacé una pausa corta arriba.","Volvé lento."],
+  feel:"Trabajo en el glúteo.",err:"Arquear la zona lumbar, rotar la pelvis.",alt:"Máquina de glúteo · extensión de cadera en banco",tip:"Movimiento corto y limpio, no hace falta subir muy alto.",q:"patada de gluteo polea tecnica"},
+ {id:"lb5",se:"lb",n:"Gemelos en máquina",s:2,reps:"12–15",rir:"2",rest:"60 s",
+  m:"Gemelos y sóleo.",how:["Bajá el talón con control.","Subí hasta el máximo.","Pausa corta arriba."],
+  feel:"Trabajo en la pantorrilla.",err:"Rebotar, hacer recorrido corto.",alt:"Gemelos en prensa · elevación de talones de pie",tip:"Tobillos fuertes también protegen contra esguinces.",q:"gemelos en maquina tecnica"},
+ {id:"lb6",se:"lb",n:"Pallof press",s:2,reps:"10–12 por lado",rir:"2–3",rest:"45–60 s",
+  m:"Core antirrotación. Mantener el tronco quieto mientras algo lo quiere girar.",how:["De costado a la polea, manos al pecho.","Estirá los brazos al frente sin dejar que el tronco rote.","Volvé al pecho."],
+  feel:"Trabajo en los costados del abdomen.",err:"Girar hacia la polea, inclinarse.",alt:"Plancha lateral · press antirrotación con banda",tip:"Aprendés a mantener el tronco quieto mientras se mueven los brazos.",q:"pallof press tecnica"},
+
+ {id:"d1",se:"o1",n:"Flexiones inclinadas (manos en banco)",ess:1,s:3,reps:"6–12",rir:"2",rest:"90 s",
+  m:"Pecho, hombros y tríceps.",how:["Manos en un banco o en la barra del multipower, cuerpo en línea.","Bajá el pecho hacia el apoyo con los codos a unos 45°.","Empujá hasta estirar los brazos."],
+  feel:"Pecho trabajando, abdomen firme.",err:"Dejar caer la cadera, abrir los codos a los lados.",alt:"Flexiones en rodillas · press de pecho liviano",tip:"Para progresar, bajá la altura del apoyo de a poco. La meta: una flexión en el piso.",q:"flexiones inclinadas tecnica"},
+ {id:"d2",se:"o1",n:"Elevación lateral en polea",ess:1,s:3,reps:"15–20",rir:"1–2",rest:"45–60 s",
+  m:"Deltoides medio.",how:["De costado a la polea, agarrá con la mano lejana.","Subí hasta la altura del hombro.","Bajá lento."],
+  feel:"Trabajo en el costado del hombro.",err:"Balancearte, encoger el trapecio.",alt:"Máquina lateral · mancuernas",tip:"La polea mantiene tensión durante todo el recorrido, más que las mancuernas.",q:"elevacion lateral polea tecnica"},
+ {id:"d3",se:"o1",n:"Pájaros en máquina (deltoide posterior)",s:2,reps:"15",rir:"2",rest:"60 s",
+  m:"Parte trasera del hombro.",how:["Sentada mirando el respaldo de la máquina.","Abrí los brazos hacia atrás a la altura de los hombros.","Volvé lento."],
+  feel:"Trabajo en la parte de atrás del hombro.",err:"Subir los hombros, usar impulso.",alt:"Pájaros con mancuernas · face pull",tip:"Poco peso, mucho control.",q:"pajaros maquina deltoide posterior tecnica"},
+ {id:"d4",se:"o1",n:"Curl de bíceps en polea",s:2,reps:"12–15",rir:"2",rest:"60 s",g:"D",
+  m:"Bíceps.",how:["Codos pegados al cuerpo.","Flexioná los codos.","Bajá lento."],
+  feel:"Trabajo en el bíceps.",err:"Mover los codos hacia adelante.",alt:"Curl con mancuernas",tip:"Una serie de bíceps y enseguida una de tríceps.",q:"curl biceps polea tecnica"},
+ {id:"d5",se:"o1",n:"Tríceps en polea a una mano",s:2,reps:"12–15",rir:"2",rest:"60 s",g:"D",
+  m:"Tríceps.",how:["Codo pegado al cuerpo.","Extendé el brazo hacia abajo.","Volvé lento."],
+  feel:"Trabajo en la parte de atrás del brazo.",err:"Mover el hombro.",alt:"Cuerda · barra recta",tip:"Probá con el agarre invertido para variar.",q:"triceps polea una mano tecnica"},
+ {id:"d6",se:"o1",n:"Dead bug",ess:0,s:2,reps:"8–10 por lado",rir:"—",rest:"45 s",
+  m:"Estabilidad del core.",how:["Boca arriba, brazos al techo y rodillas a 90°.","Extendé un brazo y la pierna contraria sin arquear la zona lumbar.","Volvé y cambiá de lado."],
+  feel:"Abdomen firme, espalda baja pegada al piso.",err:"Arquear la espalda, acelerar.",alt:"Bird dog · plancha corta",tip:"Despacio. Si la espalda se despega, hacé un rango más corto.",q:"dead bug ejercicio tecnica"},
+ {id:"d7",se:"o1",n:"Plancha lateral",s:2,reps:"20–30 s por lado",rir:"—",rest:"45 s",
+  m:"Oblicuos y estabilidad lateral.",how:["Apoyá el antebrazo y alineá el cuerpo.","Elevá la cadera y sostené.","Si cuesta, empezá con las rodillas apoyadas."],
+  feel:"Trabajo en el costado del abdomen.",err:"Dejar caer la cadera, rotar el tronco.",alt:"Pallof press · plancha lateral con rodillas",tip:"En el registro anotá los segundos en lugar de repeticiones.",q:"plancha lateral tecnica"},
+ {id:"d8",se:"o1",n:"Intervalos en bici o cinta",ess:1,s:8,reps:"30 s fuerte + 60 s suave",rir:"—",rest:"60 s",cardio:1,
+  m:"Mejora la resistencia y la recuperación entre esfuerzos.",how:["Calentá 3 min a ritmo suave.","30 segundos a un esfuerzo de 8 sobre 10, y 60 segundos suaves.","Repetí las rondas indicadas y cerrá con 3 min suaves."],
+  feel:"Respiración agitada en los 30 s, recuperación en los 60 s.",err:"Salir demasiado fuerte la primera ronda.",alt:"Remo (ergómetro) · elíptica",tip:"El esfuerzo de 8 sobre 10 es fuerte, pero podrías hablar entrecortado.",q:"intervalos hiit bicicleta principiantes"},
+ {id:"g1",se:"o2",n:"Hip thrust o glute drive liviano",ess:1,s:2,reps:"12–15",rir:"3",rest:"75–90 s",
+  m:"Glúteo mayor.",how:["Apoyá la parte alta de la espalda en el banco, pies firmes.","Subí la cadera hasta formar una línea del hombro a la rodilla.","Pausa de 1 segundo arriba y bajá controlada."],
+  feel:"Los glúteos trabajan, la espalda baja no.",err:"Hiperextender la espalda, rebotar abajo.",alt:"Puente de glúteos · hip thrust en máquina",tip:"Hoy es de movimiento liviano: nada de récords ni de fallo.",q:"hip thrust tecnica"},
+ {id:"g2",se:"o2",n:"Abducción de cadera",ess:1,s:2,reps:"15–20",rir:"2–3",rest:"60 s",
+  m:"Glúteo medio, estabilizador de la cadera.",how:["Espalda apoyada, abrí las rodillas contra la resistencia.","Pausa corta abierta.","Volvé controlando."],
+  feel:"Trabajo en el costado del glúteo.",err:"Rebotar, usar impulso del tronco.",alt:"Abducción en polea · banda lateral",tip:"Controlá tanto la apertura como el regreso.",q:"abduccion cadera maquina tecnica"},
+ {id:"g3",se:"o2",n:"Extensión de cadera en polea",s:2,reps:"12–15 por pierna",rir:"3",rest:"60 s",
+  m:"Glúteo mayor.",how:["Pelvis estable, llevá la pierna hacia atrás desde la cadera.","Pausa corta.","Volvé lento."],
+  feel:"Trabajo en el glúteo.",err:"Arquear la zona lumbar, rotar la pelvis.",alt:"Patada de glúteo en máquina · pull-through liviano",tip:"Recorrido cómodo y pelvis quieta.",q:"extension de cadera polea tecnica"},
+ {id:"g4",se:"o2",n:"Elevación lateral o pájaros",s:2,reps:"12–15",rir:"2–3",rest:"60 s",
+  m:"Hombros (deltoides medio o posterior).",how:["Elegí el que menos hayas trabajado esa semana.","Subí o abrí hasta la altura del hombro.","Bajá lento."],
+  feel:"Trabajo en el hombro, no en el cuello.",err:"Balancearte, encoger los hombros.",alt:"Máquina lateral · polea · mancuernas",tip:"Pesos chicos y repeticiones limpias.",q:"elevaciones laterales tecnica"},
+ {id:"g5",se:"o2",n:"Dead bug",s:2,reps:"8–10 por lado",rir:"—",rest:"45 s",
+  m:"Estabilidad del core.",how:["Boca arriba, brazos al techo y rodillas a 90°.","Extendé un brazo y la pierna contraria sin arquear la zona lumbar.","Volvé y cambiá de lado."],
+  feel:"Abdomen firme, espalda baja pegada al piso.",err:"Arquear la espalda, acelerar.",alt:"Bird dog · plancha corta",tip:"Despacio. Si la espalda se despega, hacé un rango más corto.",q:"dead bug ejercicio tecnica"},
+ {id:"g6",se:"o2",n:"Plancha lateral",s:2,reps:"20–30 s por lado",rir:"—",rest:"45 s",
+  m:"Oblicuos y estabilidad lateral.",how:["Apoyá el antebrazo y alineá el cuerpo.","Elevá la cadera y sostené.","Si cuesta, empezá con las rodillas apoyadas."],
+  feel:"Trabajo en el costado del abdomen.",err:"Dejar caer la cadera, rotar el tronco.",alt:"Pallof press · plancha lateral con rodillas",tip:"En el registro anotá los segundos en lugar de repeticiones.",q:"plancha lateral tecnica"}
+];
+
+var PHASES = {
+  1:{n:"Adaptación",w:"Semanas 1 y 2",days:"4+1",sets:"2",rir:"3–4",txt:"Que el cuerpo vuelva al ritmo y se arme el hábito de ir. Técnica limpia, cero fallo y terminar con ganas de volver."},
+  2:{n:"Arranque",w:"Semanas 3 y 4",days:"4+1",sets:"2–3",rir:"2–3",txt:"Los ejercicios con ★ pasan a series completas. El resto sigue en 2 series."},
+  3:{n:"Construcción",w:"Semanas 5 a 7",days:"4+1",sets:"2–3",rir:"1–3",txt:"Series completas, las que indica cada ejercicio. Subí las cargas con la doble progresión de la Guía."},
+  D:{n:"Descarga",w:"Semana 8",days:"4+1",sets:"2",rir:"3–4",txt:"Semana liviana para que el cuerpo asimile todo lo trabajado. Es parte del plan, no una semana perdida."},
+  4:{n:"Consolidación",w:"Semanas 9 a 12",days:"4+1",sets:"2–3",rir:"1–3",txt:"Series completas. Probá las variantes de cada ejercicio (en Cómo se hace) para no aburrirte, y en la semana 12 compará con tus marcas de la semana 1."}
+};
+var DAYS = ["Lun","Mar","Mié","Jue","Vie","Sáb","Dom"];
+
+/* ---------- STATE ---------- */
+var KEY="cande_rutina_v1";
+var S={week:1,sid:"ua",express:false,log:{},fin:{},hist:[]};
+try{var raw=localStorage.getItem(KEY); if(raw){var o=JSON.parse(raw); for(var k in o) S[k]=o[k];}}catch(e){}
+function save(){try{localStorage.setItem(KEY,JSON.stringify(S));}catch(e){}}
+if(!SESS[S.sid])S.sid="ua"; if(!S.hist)S.hist=[];
+var view="inicio"; var openHow={};
+
+/* ---------- HELPERS ---------- */
+function phase(w){return w<=2?1:w<=4?2:w<=7?3:w===8?"D":4;}
+function setsFor(ex,w){var p=phase(w); if(ex.cardio){return (p===3||p===4)?8:6;} if(p===1||p==="D") return Math.min(ex.s,2); if(p===2) return ex.ess?ex.s:Math.min(ex.s,2); return ex.s;}
+function rirFor(ex,w){var p=phase(w); if(ex.rir==="—") return "—"; if(p===1||p==="D") return "3–4"; if(p===2) return "2–3"; return ex.rir;}
+function plan(w){ return {0:"ua",1:"la",2:"o1",3:"ub",4:"lb"}; }
+function plannedSessions(w){return 4;}
+function visibleEx(sid){return EX.filter(function(e){return e.se===sid && (!e.from||S.week>=e.from) && (!S.express||e.ess);});}
+function key(w,id){return w+"|"+id;}
+function getLog(ex){var k=key(S.week,ex.id),n=setsFor(ex,S.week),a=S.log[k]||[]; while(a.length<n)a.push({kg:"",reps:"",done:false}); S.log[k]=a.slice(0,Math.max(n,a.length)); return S.log[k].slice(0,n);}
+function lastHint(ex){for(var w=S.week-1;w>=1;w--){var a=S.log[key(w,ex.id)]; if(a){var p=a.filter(function(x){return x.kg!==""||x.reps!=="";}); if(p.length){return "Sem "+w+": "+p.map(function(x){return (x.kg!==""?x.kg+" kg":"")+(x.kg!==""&&x.reps!==""?" × ":"")+(x.reps!==""?x.reps:"");}).join(" · ");}}} return "";}
+function restSec(r){var m=r.match(/\d+/g); return m?Math.max.apply(null,m.map(Number)):60;}
+function esc(s){return String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/"/g,"&quot;");}
+function toast(msg){var t=document.getElementById("toast"); t.textContent=msg; t.className="on"; clearTimeout(toast._t); toast._t=setTimeout(function(){t.className="";},2400);}
+
+/* ---------- TIMER ---------- */
+var T={end:0,iv:null,label:""};
+function timerStart(sec,label){T.end=Date.now()+sec*1000;T.label=label;document.getElementById("timer").className="on";document.getElementById("tl").textContent="Descanso";clearInterval(T.iv);T.iv=setInterval(timerTick,250);timerTick();}
+function timerTick(){var left=Math.round((T.end-Date.now())/1000),el=document.getElementById("timer");
+  if(left<=0){document.getElementById("tt").textContent="0:00";el.className="on end";document.getElementById("tl").textContent="Listo, a la próxima serie";clearInterval(T.iv);T.iv=null;try{if(navigator.vibrate)navigator.vibrate([200,100,200]);}catch(e){} return;}
+  var m=Math.floor(left/60),s=left%60;document.getElementById("tt").textContent=m+":"+(s<10?"0":"")+s;}
+function timerStop(){clearInterval(T.iv);T.iv=null;document.getElementById("timer").className="";}
+document.getElementById("tx").onclick=timerStop;
+document.getElementById("tadd").onclick=function(){if(!T.iv){T.end=Date.now();document.getElementById("timer").className="on";T.iv=setInterval(timerTick,250);} T.end+=15000;timerTick();};
+document.getElementById("tsub").onclick=function(){T.end-=15000;timerTick();};
+
+/* ---------- RENDER ---------- */
+function render(){
+  var app=document.getElementById("app");
+  app.innerHTML = view==="inicio"?vInicio():view==="sesion"?vSesion():vGuia();
+  document.querySelectorAll("nav.tabs button").forEach(function(b){ if(b.dataset.go===view) b.setAttribute("aria-current","page"); else b.removeAttribute("aria-current"); });
+  bind();
+}
+function nextMain(){var order=["ua","la","ub","lb"],last=null;for(var i=S.hist.length-1;i>=0;i--){if(order.indexOf(S.hist[i].sid)>-1){last=S.hist[i].sid;break;}} return last?order[(order.indexOf(last)+1)%4]:"ua";}
+function vInicio(){
+  var p=PHASES[phase(S.week)], pl=plan(S.week), h="";
+  var done=0; ["ua","la","ub","lb"].forEach(function(id){if(S.fin[key(S.week,id)])done++;});
+  var total=0; for(var k in S.fin) total++;
+  var nx=nextMain(), today=(new Date().getDay()+6)%7;
+  h+='<header class="hero"><div class="eyebrow">Plan 4 + 1 · gimnasio</div><h1>Rutina de <span>Candela</span></h1><p>Cuatro días de trabajo, un día opcional y un plan de 12 semanas que sube de a poco. Todo lo que necesitás para entrenar está acá.</p></header>';
+  h+='<section class="card next"><div class="eyebrow">Te toca</div><h2>'+SESS[nx].name+'</h2><p class="muted">'+SESS[nx].focus+' · '+SESS[nx].dur+'</p><button type="button" class="cta" data-open="'+nx+'">Empezar</button><p class="hint">Si un día no pudiste ir, la sesión no se saltea ni se duplica: la hacés el próximo día que vayas.</p></section>';
+  h+='<section class="card phase" aria-label="Fase actual"><div class="stepper"><button type="button" data-wk="-1" aria-label="Semana anterior"'+(S.week<=1?" disabled":"")+'>‹</button><div class="wk"><small>'+p.w+'</small><b>Semana '+S.week+'</b></div><button type="button" data-wk="1" aria-label="Semana siguiente"'+(S.week>=12?" disabled":"")+'>›</button></div>';
+  h+='<h2>'+p.n+'</h2><p>'+p.txt+'</p><div class="rules"><div><b>'+p.days+'</b><small>días: 4 base + 1 opcional</small></div><div><b>'+p.sets+'</b><small>series por ejercicio</small></div><div><b>'+p.rir+'</b><small>RIR (reps en reserva)</small></div></div></section>';
+  h+='<div class="stat"><div><b>'+done+'/4</b><small>sesiones de esta semana</small></div><div><b>'+total+'</b><small>sesiones en total</small></div></div>';
+  if(done>=3&&S.week<12) h+='<section class="card"><b>'+(done>=4?"Semana completa":"Buena semana: "+done+" de 4 sesiones")+'</b><p class="muted" style="margin:4px 0 10px">Cuando cerrás tu semana, pasá a la siguiente para que el plan avance.</p><button type="button" class="btn2" data-wk="1">Pasar a la semana '+(S.week+1)+'</button></section>';
+  h+='<div class="eyebrow">Semana ideal</div><div class="week">';
+  for(var d=0;d<5;d++){
+    var sid=pl[d], ss=SESS[sid], opt=(sid==="o1"), f=opt?(S.fin[key(S.week,"o1")]||S.fin[key(S.week,"o2")]):S.fin[key(S.week,sid)];
+    h+='<button type="button" class="day'+(opt?" opt":"")+(d===today?" today":"")+'" data-open="'+sid+'"><span class="d">'+DAYS[d]+'</span><span><span class="t">'+(opt?"Opcional":ss.name)+'</span><br><span class="s">'+(opt?"Torso pump o glúteos + core · solo si vas un día más":ss.focus+' · '+ss.dur)+'</span></span>'+(f?'<span class="badge ok">Hecha ✓</span>':(d===today?'<span class="badge hot">Hoy</span>':'<span class="badge">Ver</span>'))+'</button>';
+  }
+  h+='<div class="day rest'+(today>=5?" today":"")+'"><span class="d">Sáb<br>Dom</span><span class="s">Descanso y recuperación</span><span></span></div></div>';
+  h+='<div class="note">Plan base: lunes, martes, jueves y viernes. El miércoles es opcional: si vas, elegí el Opcional A o B. Si ese día no vas, no pasa nada.</div>';
+  h+='<div class="note">Regla de oro: <b>nunca faltes dos veces seguidas</b>. Si hay poco tiempo, activá la versión express (35 min): cuenta como sesión completa.</div>';
+  return h;
+}
+function vSesion(){
+  var s=SESS[S.sid], list=visibleEx(S.sid), h="";
+  var isOpt=(S.sid==="o1"||S.sid==="o2");
+  h+='<div class="chips" role="group" aria-label="Sesiones">';
+  ["ua","la","ub","lb","o1","o2"].forEach(function(id){h+='<button type="button" class="chip" data-sid="'+id+'" aria-pressed="'+(id===S.sid)+'">'+SESS[id].name+'</button>';});
+  h+='</div>';
+  var tot=0,dn=0; list.forEach(function(e){getLog(e).forEach(function(x){tot++; if(x.done)dn++;});}); save();
+  h+='<section class="shead"><div class="eyebrow">'+s.day+' · Semana '+S.week+' · '+PHASES[phase(S.week)].n+'</div><h2>'+s.name+'</h2><div class="meta"><span class="badge">'+s.focus+'</span><span class="badge">'+(S.express?"Express 35–40 min":s.dur)+'</span></div><p class="muted">'+s.blurb+'</p></section>';
+  if(isOpt) h+='<div class="note">Sesión opcional: solo si vas un día más. Si estás cansada, se saltea y no cuenta como falta.</div>';
+  h+='<button type="button" class="toggle" data-express aria-pressed="'+S.express+'"><span><b>Versión express</b><br><span class="hint">Solo los ejercicios con ★. Para días de poco tiempo.</span></span><span class="sw"></span></button>';
+  h+='<div><div class="bar" aria-hidden="true"><i style="width:'+(tot?Math.round(dn/tot*100):0)+'%"></i></div><div class="hint" id="prog" style="margin-top:6px">'+dn+' de '+tot+' series hechas</div></div>';
+  h+='<details class="box" data-how="warm"'+(openHow.warm?" open":"")+'><summary>Calentamiento (8–10 min)</summary><div class="in"><ol>'+s.warm.map(function(x){return "<li>"+x+"</li>";}).join("")+'</ol></div></details>';
+  var prevG=null, n=0;
+  list.forEach(function(e){
+    n++; var ns=setsFor(e,S.week), lg=getLog(e), hint=lastHint(e);
+    var first=e.g && e.g!==prevG; prevG=e.g||null;
+    var allDone=ns>0&&lg.every(function(x){return x.done;});
+    h+='<article class="ex'+(e.g?" ss":"")+(allDone?" complete":"")+'" data-ex="'+e.id+'">';
+    h+='<div class="top"><div class="num">'+n+'</div><div style="flex:1;min-width:0">'+(first?'<div class="sstag">Superserie: alterná series sin descanso</div>':'')+'<h3>'+e.n+(e.ess?'<span class="star" title="Esencial">★</span>':'')+'</h3><div class="tags"><span class="tag big">'+(e.cardio?ns+' rondas':ns+' × '+e.reps)+'</span>'+(e.cardio?'<span class="tag">'+e.reps+'</span>':'')+(e.rir!=="—"?'<span class="tag">RIR '+rirFor(e,S.week)+'</span>':'')+'<span class="tag">Descanso '+e.rest+'</span></div></div></div>';
+    if(!e.cardio){
+      h+='<div class="log"><div class="set" style="margin-bottom:-2px"><span></span><label>kg</label><label>reps o seg</label><span></span></div>';
+      lg.forEach(function(x,i){
+        h+='<div class="set"><span class="n">S'+(i+1)+'</span><input type="text" inputmode="decimal" aria-label="Peso serie '+(i+1)+'" data-f="kg" data-i="'+i+'" value="'+esc(x.kg)+'" placeholder="kg"><input type="text" inputmode="numeric" aria-label="Repeticiones serie '+(i+1)+'" data-f="reps" data-i="'+i+'" value="'+esc(x.reps)+'" placeholder="reps"><button type="button" class="ck" data-ck="'+i+'" aria-pressed="'+!!x.done+'" aria-label="Serie '+(i+1)+' hecha">'+(x.done?"✓":"")+'</button></div>';
+      });
+      if(hint) h+='<div class="hint">Última vez · '+hint+'</div>';
+      h+='</div>';
+    } else {
+      h+='<div class="log"><div class="set" style="grid-template-columns:1fr 52px"><span class="hint">Marcá cada ronda cuando la termines.</span><span></span></div>';
+      lg.forEach(function(x,i){h+='<div class="set" style="grid-template-columns:70px 1fr 52px"><span class="n">Ronda '+(i+1)+'</span><span></span><button type="button" class="ck" data-ck="'+i+'" aria-pressed="'+!!x.done+'" aria-label="Ronda '+(i+1)+' hecha">'+(x.done?"✓":"")+'</button></div>';});
+      h+='</div>';
+    }
+    h+='<details class="how" data-how="'+e.id+'"'+(openHow[e.id]?" open":"")+'><summary>Cómo se hace</summary><div class="in">';
+    h+='<div><h4>Qué trabajás</h4><p>'+e.m+'</p></div><div><h4>Paso a paso</h4><ol>'+e.how.map(function(x){return "<li>"+x+"</li>";}).join("")+'</ol></div>';
+    h+='<div><h4>Qué tenés que sentir</h4><p>'+e.feel+'</p></div><div><h4>Errores comunes</h4><p>'+e.err+'</p></div>';
+    h+='<div><h4>Si está ocupado o no hay</h4><p>'+e.alt+'. Son reemplazos, no ejercicios extra.</p></div><div><h4>Tip</h4><p>'+e.tip+'</p></div>';
+    h+='<a class="vid" href="https://www.youtube.com/results?search_query='+encodeURIComponent(e.q)+'" target="_blank" rel="noopener">▶ Buscar video de técnica</a></div></details></article>';
+  });
+  var fin=S.fin[key(S.week,S.sid)];
+  h+='<button type="button" class="cta'+(fin?" done":"")+'" data-finish>'+(fin?"Sesión marcada como hecha ✓ (tocá para deshacer)":"Terminé la sesión")+'</button>';
+  h+='<p class="hint" style="text-align:center;margin:0">Si algo duele de forma aguda, frená y elegí otra variante. No se entrena atravesando el dolor.</p>';
+  return h;
+}
+function vGuia(){
+  var h='<header class="hero guide"><div class="eyebrow">Para consultar</div><h2>Guía</h2><p>Lo que necesitás saber para entrenar bien, progresar y no aburrirte.</p></header>';
+  function box(id,t,body,open){return '<details class="box" data-how="g_'+id+'"'+((openHow["g_"+id]||open)?" open":"")+'><summary>'+t+'</summary><div class="in">'+body+'</div></details>';}
+  h+=box("semana","Cómo organizar tu semana",'<div class="table-scroll"><table class="rir"><tr><th>Día</th><th>Sesión</th></tr><tr><td>Lunes</td><td>Upper A</td></tr><tr><td>Martes</td><td>Lower A</td></tr><tr><td>Miércoles</td><td>Opcional A o B</td></tr><tr><td>Jueves</td><td>Upper B</td></tr><tr><td>Viernes</td><td>Lower B</td></tr><tr><td>Sábado y domingo</td><td>Descanso</td></tr></table></div><ul><li><b>Si vas 5 días:</b> sumá el Opcional el miércoles. Elegí A (torso pump) si las piernas vienen cargadas, o B (glúteos y core liviano) si es el torso el que viene cansado.</li><li><b>Si vas 4 días:</b> es el plan base. Lo importante es la constancia.</li><li><b>Si vas 3 días:</b> Upper A, Lower A y Upper B. La semana siguiente arranca con Lower B.</li><li><b>Si vas 2 días:</b> una sesión de torso y una de piernas, en versión express.</li><li><b>Si un día no podés ir:</b> esa sesión no se pierde ni se duplica. Se hace el próximo día que vayas. La pantalla Semana te muestra siempre cuál te toca.</li></ul>',true);
+  h+=box("rir","Qué es el RIR y cómo elegir el peso",'<p>RIR significa repeticiones en reserva: cuántas repeticiones más podrías hacer con buena técnica antes de no poder más. No hace falta llegar al fallo.</p><div class="table-scroll"><table class="rir"><tr><th>RIR</th><th>Cómo se siente</th></tr><tr><td><b>4</b></td><td>Fácil. Sobran muchas repeticiones.</td></tr><tr><td><b>3</b></td><td>Cómodo, pero ya se nota el trabajo.</td></tr><tr><td><b>2</b></td><td>Exigente. Podrías hacer 2 más. Es el objetivo de la mayoría.</td></tr><tr><td><b>1</b></td><td>Muy duro. Solo 1 más.</td></tr><tr><td><b>0</b></td><td>Fallo. Se evita.</td></tr></table></div><p><b>Para elegir el peso:</b> empezá liviana, hacé la primera serie y mirá cuántas te sobraron. Si te sobraron más que el RIR pedido, subí el peso en la serie siguiente. Si no llegás al rango de repeticiones, bajalo.</p>');
+  h+=box("prog","Cómo progresar (doble progresión)",'<ol><li>Elegí un peso con el que completes el rango de repeticiones con la técnica indicada y el RIR pedido.</li><li>Cuando llegues al máximo del rango en todas las series durante una o dos sesiones, subí la carga mínima disponible.</li><li>Después de subir, volvé al extremo inferior del rango y reconstruí las repeticiones.</li><li>Si la técnica se deteriora, el RIR queda por debajo del objetivo o aparece dolor, bajá la carga o elegí una variante.</li><li>Compará con tus sesiones anteriores, no con otras personas. Por eso está el registro en cada ejercicio.</li></ol>');
+  h+=box("fases","Las 12 semanas",'<div class="table-scroll"><table class="rir"><tr><th>Semanas</th><th>Fase</th><th>Qué cambia</th></tr><tr><td>1–2</td><td>Adaptación</td><td>2 series, RIR 3–4</td></tr><tr><td>3–4</td><td>Arranque</td><td>Series completas en los ★, 2 en el resto, RIR 2–3</td></tr><tr><td>5–7</td><td>Construcción</td><td>Series completas, RIR 1–3</td></tr><tr><td>8</td><td>Descarga</td><td>2 series, RIR 3–4</td></tr><tr><td>9–12</td><td>Consolidación</td><td>Series completas y variantes nuevas</td></tr></table></div><p>Desde la semana 1 se entrena en el calendario completo: lo que sube de a poco es el volumen y el esfuerzo, no los días.</p>');
+  h+=box("const","Para que sea constante y divertida",'<ul><li><b>Días y horario fijos.</b> Lo que está en el calendario se hace; lo que no, se negocia.</li><li><b>Nunca faltes dos veces seguidas.</b> Una falta es un descanso; dos son el comienzo de dejar.</li><li><b>La versión express cuenta.</b> Treinta y cinco minutos reales valen más que una sesión perfecta que no hacés.</li><li><b>Mínimo viable:</b> tres sesiones por semana ya es una semana ganada.</li><li><b>Playlist propia</b> para entrenar, y si se puede, ir acompañada.</li><li><b>Mirá el registro.</b> Ver que subiste un kilo o una repetición es el mejor motivador.</li></ul><p><b>Hitos para celebrar:</b></p><ul><li>Semana 4: cuatro semanas completas. Elegí un premio.</li><li>Semana 8: flexiones inclinadas con el apoyo más bajo y dominada asistida con menos ayuda.</li><li>Semana 12: compará tus marcas con las de la semana 1.</li></ul>');
+  h+=box("rec","Recuperación y comida",'<ul><li><b>Proteína:</b> apuntá a 1,6–2 g por kilo de peso al día, repartidos en 3 o 4 comidas.</li><li><b>Comer suficiente.</b> Para construir músculo hay que darle energía al cuerpo. Entrenar no es para comer de menos.</li><li><b>Dormir 7–9 horas.</b> Ahí es donde se asimila el entrenamiento.</li><li><b>Agua</b> a lo largo del día y antes de entrenar.</li></ul>');
+  h+=box("stop","Cuándo frenar",'<ul><li>Dolor articular o molestia aguda: detené el ejercicio y elegí una variante tolerable.</li><li>Mareo, falta de aire fuera de lo normal o malestar: cortá la sesión.</li><li>Dos sesiones seguidas con peor rendimiento que de costumbre: hacé una semana de descarga.</li><li>Si hay poco tiempo, priorizá los ejercicios con ★. No compenses lo que salteás duplicando series.</li></ul>');
+  h+=box("exp","Copia de seguridad del registro",'<p class="hint">Tu registro se guarda en este teléfono. Si borrás los datos del navegador o cambiás de celular, se pierde. Copialo de vez en cuando.</p><button type="button" class="btn2" data-export>Generar copia</button><textarea id="export" readonly aria-label="Registro" style="display:none"></textarea><button type="button" class="btn2" data-reset style="color:var(--hot)">Borrar todo mi registro</button>');
+  return h;
+}
+
+/* ---------- EVENTS ---------- */
+function bind(){
+  var app=document.getElementById("app");
+  app.querySelectorAll("[data-wk]").forEach(function(b){b.onclick=function(){S.week=Math.max(1,Math.min(12,S.week+Number(b.dataset.wk)));save();render();window.scrollTo(0,0);};});
+  app.querySelectorAll("[data-open]").forEach(function(b){b.onclick=function(){S.sid=b.dataset.open;save();go("sesion");};});
+  app.querySelectorAll("[data-sid]").forEach(function(b){b.onclick=function(){S.sid=b.dataset.sid;save();render();window.scrollTo(0,0);};});
+  app.querySelectorAll("[data-express]").forEach(function(b){b.onclick=function(){S.express=!S.express;save();render();};});
+  app.querySelectorAll("details[data-how]").forEach(function(d){d.addEventListener("toggle",function(){openHow[d.dataset.how]=d.open;});});
+  app.querySelectorAll("[data-finish]").forEach(function(b){b.onclick=function(){var k=key(S.week,S.sid); if(S.fin[k]){delete S.fin[k];for(var i=S.hist.length-1;i>=0;i--){if(S.hist[i].sid===S.sid&&S.hist[i].w===S.week){S.hist.splice(i,1);break;}}} else {var dt=new Date().toISOString().slice(0,10);S.fin[k]=dt;S.hist.push({sid:S.sid,w:S.week,d:dt}); toast("¡Sesión completa! Buen laburo.");timerStop();} save();render();window.scrollTo(0,0);};});
+  app.querySelectorAll("article.ex").forEach(function(a){
+    var ex=EX.filter(function(e){return e.id===a.dataset.ex;})[0];
+    a.querySelectorAll("input").forEach(function(inp){inp.oninput=function(){var arr=S.log[key(S.week,ex.id)];arr[+inp.dataset.i][inp.dataset.f]=inp.value;save();};});
+    a.querySelectorAll("[data-ck]").forEach(function(b){b.onclick=function(){var arr=S.log[key(S.week,ex.id)],i=+b.dataset.ck;arr[i].done=!arr[i].done;save();
+      b.setAttribute("aria-pressed",arr[i].done);b.textContent=arr[i].done?"✓":"";
+      var shown=getLog(ex); a.classList.toggle("complete",shown.every(function(x){return x.done;}));
+      refreshProgress();
+      if(arr[i].done){ timerStart(restSec(ex.rest),ex.n); } };});
+  });
+  app.querySelectorAll("[data-export]").forEach(function(b){b.onclick=function(){var ta=document.getElementById("export"),lines=[];
+    Object.keys(S.log).sort().forEach(function(k){var p=k.split("|"),ex=EX.filter(function(e){return e.id===p[1];})[0]; if(!ex)return; var s=S.log[k].filter(function(x){return x.kg!==""||x.reps!=="";}).map(function(x){return (x.kg!==""?x.kg+"kg":"")+"x"+x.reps;}).join(", "); if(s) lines.push("Sem "+p[0]+" · "+SESS[ex.se].name+" · "+ex.n+": "+s);});
+    ta.value=lines.length?lines.join("\n"):"Todavía no hay registros."; ta.style.display="block"; ta.select();
+    try{navigator.clipboard.writeText(ta.value).then(function(){toast("Copiado");},function(){toast("Seleccioná el texto y copialo");});}catch(e){toast("Seleccioná el texto y copialo");}};});
+  app.querySelectorAll("[data-reset]").forEach(function(b){b.onclick=function(){ if(b.dataset.arm){S.log={};S.fin={};save();toast("Registro borrado");render();} else {b.dataset.arm="1";b.textContent="Tocá otra vez para confirmar";} };});
+}
+function refreshProgress(){var list=visibleEx(S.sid),tot=0,dn=0;list.forEach(function(e){getLog(e).forEach(function(x){tot++;if(x.done)dn++;});});
+  var p=document.getElementById("prog"); if(p)p.textContent=dn+" de "+tot+" series hechas"; var i=document.querySelector(".bar i"); if(i)i.style.width=(tot?Math.round(dn/tot*100):0)+"%";}
+function go(v){view=v;try{history.replaceState(null,"","#"+v);}catch(e){} render();window.scrollTo(0,0);}
+document.querySelectorAll("nav.tabs button").forEach(function(b){b.onclick=function(){go(b.dataset.go);};});
+window.addEventListener("hashchange",function(){var h=location.hash.replace("#",""); if(["inicio","sesion","guia"].indexOf(h)>-1&&h!==view){view=h;render();}});
+(function(){var h=location.hash.replace("#",""); if(["inicio","sesion","guia"].indexOf(h)>-1) view=h; render();})();
+if("serviceWorker" in navigator){window.addEventListener("load",function(){try{navigator.serviceWorker.register("sw.js").catch(function(){});}catch(e){}});}
+</script>
+</body>
+</html>
