@@ -409,7 +409,7 @@ function render(){
   var app=document.getElementById("app");
   app.innerHTML = view==="inicio"?vInicio():view==="sesion"?vSesion():vGuia();
   document.querySelectorAll("nav.tabs button").forEach(function(b){ if(b.dataset.go===view) b.setAttribute("aria-current","page"); else b.removeAttribute("aria-current"); });
-  bind();bindFb();bindX();bindAdd();
+  bind();bindFb();bindX();bindAdd();bindData();
 }
 function nextMain(){var order=["ua","la","ub","lb"],last=null;for(var i=S.hist.length-1;i>=0;i--){if(order.indexOf(S.hist[i].sid)>-1){last=S.hist[i].sid;break;}} return last?order[(order.indexOf(last)+1)%4]:"ua";}
 function vInicio(){
@@ -488,7 +488,7 @@ function vGuia(){
   h+=box("stop","Cuándo frenar",'<ul><li>Dolor articular o molestia aguda: detené el ejercicio y elegí una variante tolerable.</li><li>Mareo, falta de aire fuera de lo normal o malestar: cortá la sesión.</li><li>Dos sesiones seguidas con peor rendimiento que de costumbre: hacé una semana de descarga.</li><li>Si hay poco tiempo, priorizá los ejercicios con ★. No compenses lo que salteás duplicando series.</li></ul>');
   h+=box("opinion","Tu opinión de cada ejercicio",'<p>Cuando terminás todas las series de un ejercicio, aparecen dos preguntas: <b>qué tal la dificultad</b> y <b>si sentiste el músculo trabajar</b>. También podés marcar si algo te molestó.</p><ul><li>Si te resulta fácil, la app te sugiere subir el peso.</li><li>Si dos veces seguidas no lo sentís, o si te molestó, te propone otra opción.</li><li>Desde Inicio podés mandarle el resumen a Nacho para ajustar la rutina a vos.</li></ul><p class="hint">Tus respuestas quedan en este teléfono y solo se envían si tocás el botón.</p>');
   h+=box("evidencia","Por qué la rutina es así",'<ul><li><b>Lo que más importa es sostenerlo.</b> La guía 2026 del Colegio Americano de Medicina del Deporte (ACSM), que reunió 137 revisiones con más de 30.000 personas, concluye que el mejor programa es el que podés mantener, y que hay que adaptarlo a lo que disfrutás.</li><li><b>Unas 10 series por músculo a la semana</b> es lo que recomienda esa guía para ganar músculo. Con las 4 sesiones base, tus músculos principales reciben unas 9 a 12 series directas por semana: espalda 12, pecho 9, cuádriceps 9, glúteos 9, hombros 6 y femorales 6, más el trabajo indirecto de los ejercicios grandes. Cada sesión tiene 5 ejercicios y 15 series, y las superseries ahorran tiempo sin quitar volumen.</li><li><b>RIR 1 a 3, sin llegar al fallo.</b> La fuerza mejora parecido aunque te sobren varias repeticiones. Para el músculo conviene acercarse al límite, pero llegar al fallo no da más resultado.</li><li><b>Cambiar ejercicios no te frena.</b> En un estudio, variar los ejercicios aumentó las ganas de entrenar y dio la misma ganancia de músculo y fuerza. Por eso cada ejercicio tiene el botón ↻ para elegir otra opción.</li><li><b>Música.</b> Escuchar música que te guste hace que entrenar se disfrute más y se sienta un poco más liviano.</li><li><b>Cómo la pasás importa.</b> Sentirse bien durante el entrenamiento predice que vas a seguir yendo. Por eso la app te pregunta cómo la pasaste al final de cada sesión.</li></ul><p class="hint">Fuentes: ACSM 2026, metaanálisis sobre proximidad al fallo (2022 y 2024), estudio de variación de ejercicios (2019), metaanálisis de música y ejercicio (2020) y estudio de hábito en gimnasios (2015).</p>');
-  h+=box("exp","Copia de seguridad del registro",'<p class="hint">Tu registro se guarda en este teléfono. Si borrás los datos del navegador o cambiás de celular, se pierde. Copialo de vez en cuando.</p><button type="button" class="btn2" data-export>Generar copia</button><textarea id="export" readonly aria-label="Registro" style="display:none"></textarea><button type="button" class="btn2" data-reset style="color:var(--hot)">Borrar todo mi registro</button>');
+  h+=box("exp","Copia de seguridad del registro",''+backupHtml()+'<button type="button" class="btn2" data-export>Ver el registro como texto</button><textarea id="export" readonly aria-label="Registro" style="display:none"></textarea><button type="button" class="btn2" data-reset style="color:var(--hot)">Borrar todo mi registro</button>');
   return h;
 }
 
@@ -577,7 +577,7 @@ function bindX(){var app=document.getElementById("app");
   app.querySelectorAll("[data-swap]").forEach(function(b){b.onclick=function(){var ex=EX.filter(function(e){return e.id===b.dataset.swap;})[0],n=exOpts(ex).length;S.var[ex.id]=(exVar(ex)+1)%n;save();toast("Ahora: "+exName(ex));var y=window.scrollY;render();window.scrollTo(0,y);};});
   app.querySelectorAll("[data-joy]").forEach(function(b){b.onclick=function(){var v=b.dataset.joy;joySet(joyGet()===v?null:v);save();b.parentNode.querySelectorAll("[data-joy]").forEach(function(x){x.setAttribute("aria-pressed",joyGet()===x.dataset.joy);});};});
   app.querySelectorAll("[data-t30]").forEach(function(b){b.onclick=function(){if(T30.iv)return;var end=Date.now()+30000;T30.iv=setInterval(function(){var l=Math.ceil((end-Date.now())/1000);if(l<=0){clearInterval(T30.iv);T30.iv=null;b.textContent="¡Tiempo! Anotá tus repeticiones";try{navigator.vibrate&&navigator.vibrate([300,100,300]);}catch(e){}return;}b.textContent=l+" s";},200);b.textContent="30 s";};});
-  app.querySelectorAll("[data-tsave]").forEach(function(b){b.onclick=function(){var v=parseInt(document.getElementById("treps").value,10);if(!(v>0&&v<100)){toast("Anotá cuántas veces te paraste.");return;}S.tests.push({d:ds(new Date()),r:v});save();toast("Prueba guardada");render();};});
+  app.querySelectorAll("[data-tsave]").forEach(function(b){b.onclick=function(){var v=parseInt(document.getElementById("treps").value,10);if(!(v>0&&v<100)){toast("Anotá cuántas veces te paraste.");return;}S.tests.push({d:ds(new Date()),r:v});save();queue(testPayload(S.tests[S.tests.length-1],S.tests.length-1));toast("Prueba guardada");render();};});
 }
 function xGet(){var k=key(S.week,S.sid);return S.ext[k]=S.ext[k]||[];}
 function xAll(){var r=[];Object.keys(S.ext).sort(function(a,b){return parseInt(a)-parseInt(b);}).forEach(function(k){var p=k.split("|");(S.ext[k]||[]).forEach(function(e){r.push({when:"Sem "+p[0]+" · "+SESS[p[1]].name,n:e.n,s:e.s});});});return r;}
@@ -608,6 +608,45 @@ function bindAdd(){var app=document.getElementById("app");
   app.querySelectorAll("[data-xadd]").forEach(function(b){b.onclick=function(){var inp=document.getElementById("xname"),n=inp.value.trim();if(!n){toast("Escribí el nombre del ejercicio.");inp.focus();return;}
     xGet().push({n:n,s:[{kg:"",reps:"",done:false},{kg:"",reps:"",done:false}]});save();var y=window.scrollY;render();window.scrollTo(0,y);toast("Agregado: "+n);};});
 }
+var APPID="candela";
+function sessPayload(w,sid){var series=[],ops=[];
+  EX.filter(function(e){return e.se===sid;}).forEach(function(e){var a=S.log[key(w,e.id)];if(a)a.forEach(function(x,i){if(x.done||x.kg!==""||x.reps!=="")series.push(serieRow(e.n,exVar(e)?exName(e):"",i,x));});var f=S.fb[key(w,e.id)];if(f&&Object.keys(f).length)ops.push(opRow(e,f));});
+  (S.ext[key(w,sid)]||[]).forEach(function(x){x.s.forEach(function(r,i){if(r.done||r.kg!==""||r.reps!=="")series.push(serieRow(x.n+" (agregado)","",i,r));});});
+  return {tipo:"sesion",id:"candela-"+w+"-"+sid,persona:FBWHO,fecha:S.fin[key(w,sid)]||ds(new Date()),semana:w,sesion:SESS[sid].name,disfrute:S.joy[key(w,sid)]||"",series:series,opiniones:ops};}
+function allPayloads(){var seen={},r=[];S.hist.forEach(function(h){var k=h.w+"|"+h.sid;if(seen[k]||!S.fin[key(h.w,h.sid)])return;seen[k]=1;r.push(sessPayload(h.w,h.sid));});return r;}
+/* ---------- COPIA COMPLETA, RESTAURAR Y SINCRONIZACIÓN ---------- */
+/* Dirección de la planilla de Nacho (Google Apps Script). Vacía = sincronización apagada. */
+var SYNC_URL="";
+function exportFile(){var txt=JSON.stringify({app:APPID,persona:FBWHO,exportado:new Date().toISOString(),datos:S}),name="rutina-"+APPID+"-"+ds(new Date())+".json";
+  function mark(){S.lastExport=ds(new Date());save();render();}
+  try{var f=new File([txt],name,{type:"application/json"});if(navigator.canShare&&navigator.canShare({files:[f]})){navigator.share({files:[f],title:"Copia de mi rutina"}).then(mark).catch(function(){});return;}}catch(e){}
+  var a=document.createElement("a");a.href=URL.createObjectURL(new Blob([txt],{type:"application/json"}));a.download=name;document.body.appendChild(a);a.click();setTimeout(function(){URL.revokeObjectURL(a.href);a.remove();},1500);toast("Copia descargada");mark();}
+function importFile(file){var r=new FileReader();r.onload=function(){var d;try{d=JSON.parse(r.result);}catch(e){toast("No se pudo leer el archivo.");return;}
+  if(!d||d.app!==APPID||!d.datos||!d.datos.hist){toast("Ese archivo no es una copia de esta app.");return;}
+  if(!confirm("Esta copia es del "+String(d.exportado||"").slice(0,10)+" y tiene "+d.datos.hist.length+" sesiones. Reemplaza lo que hay ahora en este teléfono. ¿Seguir?"))return;
+  try{localStorage.setItem(KEY+"_antes",JSON.stringify(S));localStorage.setItem(KEY,JSON.stringify(d.datos));}catch(e){toast("No se pudo guardar.");return;}
+  toast("Copia restaurada");setTimeout(function(){location.reload();},600);};r.readAsText(file);}
+function backupHtml(){var le=S.lastExport;return '<p class="hint">Tu registro se guarda solo, en este teléfono. Se pierde si borrás la app, cambiás de celular o borrás los datos del navegador. Una vez por mes, guardá una copia: podés mandártela por WhatsApp, a Nacho o a Archivos.</p>'+
+  '<button type="button" class="btn2" data-xport>Guardar copia completa</button>'+(le?'<p class="hint" style="margin:6px 0 0">Última copia: '+le+'</p>':'')+
+  '<button type="button" class="btn2" data-ximport>Restaurar una copia</button><input type="file" id="impf" accept="application/json,.json" hidden>'+
+  (SYNC_URL?'<p class="hint" style="margin:10px 0 4px">Planilla de Nacho: '+((S.outbox||[]).length?(S.outbox.length+' envío(s) pendiente(s), se mandan solos cuando hay internet.'):'todo enviado'+(S.lastSync?' ('+S.lastSync.slice(0,10)+')':'')+'.')+'</p><button type="button" class="btn2" data-xsyncall>Reenviar todo el historial a la planilla</button>':'');}
+function queue(p){if(!SYNC_URL)return;S.outbox=(S.outbox||[]).filter(function(o){return o.id!==p.id;});S.outbox.push(p);save();flush();}
+var FLUSHING=false;
+function flush(){if(!SYNC_URL||FLUSHING||!(S.outbox||[]).length||navigator.onLine===false)return;FLUSHING=true;var p=S.outbox[0];
+  fetch(SYNC_URL,{method:"POST",mode:"no-cors",headers:{"Content-Type":"text/plain;charset=utf-8"},body:JSON.stringify(p)})
+  .then(function(){S.outbox=S.outbox.filter(function(o){return o.id!==p.id;});S.lastSync=new Date().toISOString();save();FLUSHING=false;flush();})
+  .catch(function(){FLUSHING=false;});}
+function testPayload(t,i){return {tipo:"prueba",id:APPID+"-t"+i+"-"+t.d,persona:FBWHO,fecha:t.d,repeticiones:t.r};}
+function serieRow(n,v,i,x){return {ejercicio:n,variante:v,serie:i+1,kg:kgNum(x.kg),reps:x.reps,hecha:!!x.done};}
+function opRow(e,f){return {ejercicio:e.n,dificultad:f.dif?FBL.dif[f.dif]:"",musculo:f.mus?FBL.mus[f.mus]:"",molestia:f.dol?"Sí":""};}
+function bindData(){var app=document.getElementById("app");
+  app.querySelectorAll("[data-xport]").forEach(function(b){b.onclick=exportFile;});
+  app.querySelectorAll("[data-ximport]").forEach(function(b){b.onclick=function(){var i=document.getElementById("impf");i.value="";i.onchange=function(){if(i.files&&i.files[0])importFile(i.files[0]);};i.click();};});
+  app.querySelectorAll("[data-xsyncall]").forEach(function(b){b.onclick=function(){allPayloads().forEach(function(p){S.outbox=(S.outbox||[]).filter(function(o){return o.id!==p.id;});S.outbox.push(p);});(S.tests||[]).forEach(function(t,i){S.outbox.push(testPayload(t,i));});save();flush();toast("Enviando el historial…");render();};});
+}
+window.addEventListener("online",function(){flush();});
+document.addEventListener("visibilitychange",function(){if(document.visibilityState==="visible")flush();});
+setTimeout(function(){flush();},1500);
 function bind(){
   var app=document.getElementById("app");
   app.querySelectorAll("[data-wk]").forEach(function(b){b.onclick=function(){S.week=Math.max(1,Math.min(12,S.week+Number(b.dataset.wk)));save();render();window.scrollTo(0,0);};});
@@ -616,7 +655,7 @@ function bind(){
   app.querySelectorAll("[data-info]").forEach(function(b){b.onclick=function(){openInfo(b.dataset.info);};});
   app.querySelectorAll("[data-express]").forEach(function(b){b.onclick=function(){S.express=!S.express;save();render();};});
   app.querySelectorAll("details[data-how]").forEach(function(d){d.addEventListener("toggle",function(){openHow[d.dataset.how]=d.open;});});
-  app.querySelectorAll("[data-finish]").forEach(function(b){b.onclick=function(){var k=key(S.week,S.sid); if(S.fin[k]){delete S.fin[k];for(var i=S.hist.length-1;i>=0;i--){if(S.hist[i].sid===S.sid&&S.hist[i].w===S.week){S.hist.splice(i,1);break;}}} else {var dt=new Date().toISOString().slice(0,10);S.fin[k]=dt;S.hist.push({sid:S.sid,w:S.week,d:dt}); toast("¡Sesión completa! Buen laburo.");timerStop();} save();render();window.scrollTo(0,0);};});
+  app.querySelectorAll("[data-finish]").forEach(function(b){b.onclick=function(){var k=key(S.week,S.sid); if(S.fin[k]){delete S.fin[k];for(var i=S.hist.length-1;i>=0;i--){if(S.hist[i].sid===S.sid&&S.hist[i].w===S.week){S.hist.splice(i,1);break;}}} else {var dt=new Date().toISOString().slice(0,10);S.fin[k]=dt;S.hist.push({sid:S.sid,w:S.week,d:dt});queue(sessPayload(S.week,S.sid)); toast("¡Sesión completa! Buen laburo.");timerStop();} save();render();window.scrollTo(0,0);};});
   app.querySelectorAll("article.ex").forEach(function(a){
     var ex=EX.filter(function(e){return e.id===a.dataset.ex;})[0];
     a.querySelectorAll("input").forEach(function(inp){inp.oninput=function(){var arr=S.log[key(S.week,ex.id)];arr[+inp.dataset.i][inp.dataset.f]=inp.value;save();};});
