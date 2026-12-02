@@ -155,6 +155,17 @@ table.rir th{font-size:12px;letter-spacing:.06em;text-transform:uppercase;color:
 textarea#export{width:100%;min-height:140px;border-radius:12px;border:1px solid var(--line);background:var(--bg);color:var(--ink);font:13px/1.4 ui-monospace,Menlo,monospace;padding:10px}
 .btn2{min-height:48px;border-radius:12px;border:1px solid var(--line);background:var(--surface);padding:0 16px;font-weight:700}
 
+.info{flex:0 0 auto;width:44px;height:44px;border-radius:50%;border:2px solid var(--pitch);background:transparent;color:var(--pitch);font-family:Georgia,'Times New Roman',serif;font-style:italic;font-weight:700;font-size:24px;line-height:1;display:grid;place-items:center}
+#sheet{position:fixed;inset:0;z-index:50;display:none;background:rgba(0,0,0,.55)}
+#sheet.on{display:flex;align-items:flex-end}
+#sheet .panel{background:var(--surface);color:var(--ink);width:100%;max-width:640px;margin:0 auto;max-height:90%;overflow-y:auto;border-radius:22px 22px 0 0;padding:18px 16px calc(24px + env(safe-area-inset-bottom));display:flex;flex-direction:column;gap:14px}
+#sheet .ph{display:flex;align-items:flex-start;justify-content:space-between;gap:12px}
+#sheet .ph h3{font-size:28px;text-transform:none;letter-spacing:0}
+#sheet .x{flex:0 0 auto;width:44px;height:44px;border-radius:50%;border:1px solid var(--line);background:var(--bg);font-size:18px}
+#sheet h4{margin:0 0 4px;font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
+#sheet p{margin:0}
+#sheet ol{margin:0;padding-left:22px;display:flex;flex-direction:column;gap:6px}
+#sheet .today{background:var(--surface2);border-radius:12px;padding:10px 12px;font-weight:600}
 /* nav + timer + toast */
 nav.tabs{position:fixed;left:0;right:0;bottom:0;z-index:20;background:var(--surface);border-top:1px solid var(--line);display:flex;padding-bottom:env(safe-area-inset-bottom)}
 nav.tabs button{flex:1;min-height:64px;border:0;background:transparent;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;font-size:13px;font-weight:600;color:var(--muted)}
@@ -174,6 +185,7 @@ nav.tabs button[aria-current="page"]{color:var(--pitch)}
 <body>
 <div id="toast" role="status" aria-live="polite"></div>
 <main class="wrap" id="app"></main>
+<div id="sheet" role="dialog" aria-modal="true" aria-labelledby="sh-t"><div class="panel" id="panel"></div></div>
 <div id="timer" role="timer" aria-live="off"><div class="t" id="tt">0:00</div><div class="l" id="tl">Descanso</div><button type="button" id="tsub" aria-label="Restar 15 segundos">−15</button><button type="button" id="tadd" aria-label="Sumar 15 segundos">+15</button><button type="button" id="tx" aria-label="Cerrar temporizador">✕</button></div>
 <nav class="tabs" aria-label="Secciones">
   <button type="button" data-go="inicio"><svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="17" rx="3"/><path d="M3 9h18M8 2v4M16 2v4"/></svg>Semana</button>
@@ -185,17 +197,17 @@ nav.tabs button[aria-current="page"]{color:var(--pitch)}
 /* ---------- DATA ---------- */
 var SESS = {
   ua:{name:"Upper A", focus:"Espalda + pecho", dur:"50–60 min", day:"Lunes", blurb:"Tirones verticales y empujes de pecho, con hombros y brazos al final. Es la sesión que más pesa en el objetivo de desarrollar el torso.",
-      warm:["5–7 min de cinta o bici suave, sin llegar a cansarte.","Rotaciones de hombro con banda o sin peso: 10 hacia cada lado.","Apertura de banda (band pull-apart): 15 repeticiones.","Gato-camello en cuadrupedia: 8 repeticiones lentas.","Aproximación: 1–3 series del primer ejercicio, subiendo el peso de a poco. No cuentan como series de trabajo."]},
+      warm:["5–7 min de cinta o bici suave, sin llegar a cansarte.","Rotaciones de hombro con banda o sin peso: 10 hacia cada lado.","Apertura de banda: con una banda elástica, estirá los brazos al frente y abrilos hacia los costados. 15 repeticiones.","Gato-camello: apoyada en manos y rodillas, redondeá y arqueá la espalda despacio. 8 repeticiones.","Aproximación: 1–3 series del primer ejercicio, subiendo el peso de a poco. No cuentan como series de trabajo."]},
   la:{name:"Lower A", focus:"Cuádriceps + glúteos + cadera lateral", dur:"45–55 min", day:"Martes", blurb:"Piernas y glúteos con carga firme, más trabajo de la cara interna y externa de la cadera para que quede estable y fuerte.",
-      warm:["5–7 min de cinta o bici suave.","Puente de glúteos: 12 repeticiones, apretando arriba.","Sentadilla sin peso: 10 repeticiones.","Caminata lateral con banda: 10 pasos hacia cada lado.","Aproximación: 1–3 series de la sentadilla, subiendo el peso de a poco."]},
+      warm:["5–7 min de cinta o bici suave.","Puente de glúteos: acostada boca arriba, subí la cadera apretando los glúteos. 12 repeticiones.","Sentadilla sin peso: 10 repeticiones.","Caminata lateral: con una banda elástica en las rodillas, 10 pasos hacia cada lado.","Aproximación: 1–3 series de la sentadilla, subiendo el peso de a poco."]},
   ub:{name:"Upper B", focus:"Espalda + hombros + brazos", dur:"50–60 min", day:"Jueves", blurb:"Segunda dosis de torso: tirones horizontales, press de hombros y más brazos. Los hombros pasan a ser los protagonistas.",
-      warm:["5–7 min de cinta o bici suave.","Rotaciones de hombro: 10 hacia cada lado.","Apertura de banda (band pull-apart): 15 repeticiones.","Remo con banda liviana: 12 repeticiones.","Aproximación: 1–3 series del primer ejercicio, subiendo el peso de a poco."]},
+      warm:["5–7 min de cinta o bici suave.","Rotaciones de hombro: 10 hacia cada lado.","Apertura de banda: con una banda elástica, estirá los brazos al frente y abrilos hacia los costados. 15 repeticiones.","Remo con banda liviana: 12 repeticiones.","Aproximación: 1–3 series del primer ejercicio, subiendo el peso de a poco."]},
   lb:{name:"Lower B", focus:"Glúteos + femorales + un solo lado", dur:"45–55 min", day:"Viernes", blurb:"Parte de atrás de la pierna y trabajo de una pierna por vez, que mejora el equilibrio y la fuerza pareja entre ambos lados.",
-      warm:["5–7 min de cinta o bici suave.","Bisagra de cadera sin peso: 10 repeticiones.","Puente de glúteos a una pierna: 8 por lado.","Balanceo de pierna hacia adelante y atrás: 10 por lado.","Aproximación: 1–3 series del peso muerto rumano, subiendo el peso de a poco."]},
+      warm:["5–7 min de cinta o bici suave.","Bisagra de cadera sin peso: llevá la cadera hacia atrás con la espalda recta. 10 repeticiones.","Puente de glúteos a una pierna: acostada boca arriba, subí la cadera apoyando un solo pie. 8 por lado.","Balanceo de pierna hacia adelante y atrás: 10 por lado.","Aproximación: 1–3 series del peso muerto rumano, subiendo el peso de a poco."]},
   o1:{name:"Opcional A", focus:"Torso pump + core", dur:"35–40 min", day:"Miércoles", blurb:"Para el día que vayas de más. Brazos, hombros y pecho con cargas livianas, core y, si querés, intervalos al final. Se hace sin llegar al fallo.",
       warm:["5 min de caminata o bici suave.","Rotaciones de hombro: 10 hacia cada lado.","Una serie liviana de flexiones inclinadas para entrar en calor."]},
   o2:{name:"Opcional B", focus:"Glúteos + core liviano", dur:"30–35 min", day:"Miércoles", blurb:"Alternativa al Opcional A, cuando las piernas piden movimiento y el torso viene cansado. Corta, liviana y sin buscar récords.",
-      warm:["5 min de caminata o bici suave.","Puente de glúteos: 12 repeticiones.","Caminata lateral con banda: 10 pasos hacia cada lado."]}
+      warm:["5 min de caminata o bici suave.","Puente de glúteos: acostada boca arriba, subí la cadera apretando los glúteos. 12 repeticiones.","Caminata lateral: con una banda elástica en las rodillas, 10 pasos hacia cada lado."]}
 };
 
 /* s=series, reps, rir, rest, ess=esencial (versión express), g=superserie, from=semana desde la que aparece */
@@ -314,7 +326,7 @@ var EX = [
   m:"Tríceps.",how:["Codo pegado al cuerpo.","Extendé el brazo hacia abajo.","Volvé lento."],
   feel:"Trabajo en la parte de atrás del brazo.",err:"Mover el hombro.",alt:"Cuerda · barra recta",tip:"Probá con el agarre invertido para variar.",q:"triceps polea una mano tecnica"},
  {id:"d6",se:"o1",n:"Dead bug",ess:0,s:2,reps:"8–10 por lado",rir:"—",rest:"45 s",
-  m:"Estabilidad del core.",how:["Boca arriba, brazos al techo y rodillas a 90°.","Extendé un brazo y la pierna contraria sin arquear la zona lumbar.","Volvé y cambiá de lado."],
+  m:"Core profundo: aprendés a mantener la espalda baja quieta mientras se mueven brazos y piernas.",how:["Acostada boca arriba, con los brazos estirados hacia el techo y las rodillas dobladas a 90° sobre la cadera, como una mesa.","Bajá a la vez un brazo hacia atrás y la pierna contraria hacia adelante, sin que la espalda baja se despegue del piso.","Volvé a la posición inicial y repetí con el otro brazo y la otra pierna. Despacio."],
   feel:"Abdomen firme, espalda baja pegada al piso.",err:"Arquear la espalda, acelerar.",alt:"Bird dog · plancha corta",tip:"Despacio. Si la espalda se despega, hacé un rango más corto.",q:"dead bug ejercicio tecnica"},
  {id:"d7",se:"o1",n:"Plancha lateral",s:2,reps:"20–30 s por lado",rir:"—",rest:"45 s",
   m:"Oblicuos y estabilidad lateral.",how:["Apoyá el antebrazo y alineá el cuerpo.","Elevá la cadera y sostené.","Si cuesta, empezá con las rodillas apoyadas."],
@@ -335,7 +347,7 @@ var EX = [
   m:"Hombros (deltoides medio o posterior).",how:["Elegí el que menos hayas trabajado esa semana.","Subí o abrí hasta la altura del hombro.","Bajá lento."],
   feel:"Trabajo en el hombro, no en el cuello.",err:"Balancearte, encoger los hombros.",alt:"Máquina lateral · polea · mancuernas",tip:"Pesos chicos y repeticiones limpias.",q:"elevaciones laterales tecnica"},
  {id:"g5",se:"o2",n:"Dead bug",s:2,reps:"8–10 por lado",rir:"—",rest:"45 s",
-  m:"Estabilidad del core.",how:["Boca arriba, brazos al techo y rodillas a 90°.","Extendé un brazo y la pierna contraria sin arquear la zona lumbar.","Volvé y cambiá de lado."],
+  m:"Core profundo: aprendés a mantener la espalda baja quieta mientras se mueven brazos y piernas.",how:["Acostada boca arriba, con los brazos estirados hacia el techo y las rodillas dobladas a 90° sobre la cadera, como una mesa.","Bajá a la vez un brazo hacia atrás y la pierna contraria hacia adelante, sin que la espalda baja se despegue del piso.","Volvé a la posición inicial y repetí con el otro brazo y la otra pierna. Despacio."],
   feel:"Abdomen firme, espalda baja pegada al piso.",err:"Arquear la espalda, acelerar.",alt:"Bird dog · plancha corta",tip:"Despacio. Si la espalda se despega, hacé un rango más corto.",q:"dead bug ejercicio tecnica"},
  {id:"g6",se:"o2",n:"Plancha lateral",s:2,reps:"20–30 s por lado",rir:"—",rest:"45 s",
   m:"Oblicuos y estabilidad lateral.",how:["Apoyá el antebrazo y alineá el cuerpo.","Elevá la cadera y sostené.","Si cuesta, empezá con las rodillas apoyadas."],
@@ -431,7 +443,7 @@ function vSesion(){
     var first=e.g && e.g!==prevG; prevG=e.g||null;
     var allDone=ns>0&&lg.every(function(x){return x.done;});
     h+='<article class="ex'+(e.g?" ss":"")+(allDone?" complete":"")+'" data-ex="'+e.id+'">';
-    h+='<div class="top"><div class="num">'+n+'</div><div style="flex:1;min-width:0">'+(first?'<div class="sstag">Superserie: alterná series sin descanso</div>':'')+'<h3>'+e.n+(e.ess?'<span class="star" title="Esencial">★</span>':'')+'</h3><div class="tags"><span class="tag big">'+(e.cardio?ns+' rondas':ns+' × '+e.reps)+'</span>'+(e.cardio?'<span class="tag">'+e.reps+'</span>':'')+(e.rir!=="—"?'<span class="tag">RIR '+rirFor(e,S.week)+'</span>':'')+'<span class="tag">Descanso '+e.rest+'</span></div></div></div>';
+    h+='<div class="top"><div class="num">'+n+'</div><div style="flex:1;min-width:0">'+(first?'<div class="sstag">Superserie: alterná series sin descanso</div>':'')+'<h3>'+e.n+(e.ess?'<span class="star" title="Esencial">★</span>':'')+'</h3><div class="tags"><span class="tag big">'+(e.cardio?ns+' rondas':ns+' × '+e.reps)+'</span>'+(e.cardio?'<span class="tag">'+e.reps+'</span>':'')+(e.rir!=="—"?'<span class="tag">RIR '+rirFor(e,S.week)+'</span>':'')+'<span class="tag">Descanso '+e.rest+'</span></div></div><button type="button" class="info" data-info="'+e.id+'" aria-label="Cómo se hace: '+esc(e.n)+'">i</button></div>';
     if(!e.cardio){
       h+='<div class="log"><div class="set" style="margin-bottom:-2px"><span></span><label>kg</label><label>reps o seg</label><span></span></div>';
       lg.forEach(function(x,i){
@@ -444,11 +456,7 @@ function vSesion(){
       lg.forEach(function(x,i){h+='<div class="set" style="grid-template-columns:70px 1fr 52px"><span class="n">Ronda '+(i+1)+'</span><span></span><button type="button" class="ck" data-ck="'+i+'" aria-pressed="'+!!x.done+'" aria-label="Ronda '+(i+1)+' hecha">'+(x.done?"✓":"")+'</button></div>';});
       h+='</div>';
     }
-    h+='<details class="how" data-how="'+e.id+'"'+(openHow[e.id]?" open":"")+'><summary>Cómo se hace</summary><div class="in">';
-    h+='<div><h4>Qué trabajás</h4><p>'+e.m+'</p></div><div><h4>Paso a paso</h4><ol>'+e.how.map(function(x){return "<li>"+x+"</li>";}).join("")+'</ol></div>';
-    h+='<div><h4>Qué tenés que sentir</h4><p>'+e.feel+'</p></div><div><h4>Errores comunes</h4><p>'+e.err+'</p></div>';
-    h+='<div><h4>Si está ocupado o no hay</h4><p>'+e.alt+'. Son reemplazos, no ejercicios extra.</p></div><div><h4>Tip</h4><p>'+e.tip+'</p></div>';
-    h+='<a class="vid" href="https://www.youtube.com/results?search_query='+encodeURIComponent(e.q)+'" target="_blank" rel="noopener">▶ Buscar video de técnica</a></div></details></article>';
+    h+='</article>';
   });
   var fin=S.fin[key(S.week,S.sid)];
   h+='<button type="button" class="cta'+(fin?" done":"")+'" data-finish>'+(fin?"Sesión marcada como hecha ✓ (tocá para deshacer)":"Terminé la sesión")+'</button>';
@@ -475,6 +483,7 @@ function bind(){
   app.querySelectorAll("[data-wk]").forEach(function(b){b.onclick=function(){S.week=Math.max(1,Math.min(12,S.week+Number(b.dataset.wk)));save();render();window.scrollTo(0,0);};});
   app.querySelectorAll("[data-open]").forEach(function(b){b.onclick=function(){S.sid=b.dataset.open;save();go("sesion");};});
   app.querySelectorAll("[data-sid]").forEach(function(b){b.onclick=function(){S.sid=b.dataset.sid;save();render();window.scrollTo(0,0);};});
+  app.querySelectorAll("[data-info]").forEach(function(b){b.onclick=function(){openInfo(b.dataset.info);};});
   app.querySelectorAll("[data-express]").forEach(function(b){b.onclick=function(){S.express=!S.express;save();render();};});
   app.querySelectorAll("details[data-how]").forEach(function(d){d.addEventListener("toggle",function(){openHow[d.dataset.how]=d.open;});});
   app.querySelectorAll("[data-finish]").forEach(function(b){b.onclick=function(){var k=key(S.week,S.sid); if(S.fin[k]){delete S.fin[k];for(var i=S.hist.length-1;i>=0;i--){if(S.hist[i].sid===S.sid&&S.hist[i].w===S.week){S.hist.splice(i,1);break;}}} else {var dt=new Date().toISOString().slice(0,10);S.fin[k]=dt;S.hist.push({sid:S.sid,w:S.week,d:dt}); toast("¡Sesión completa! Buen laburo.");timerStop();} save();render();window.scrollTo(0,0);};});
@@ -493,6 +502,22 @@ function bind(){
     try{navigator.clipboard.writeText(ta.value).then(function(){toast("Copiado");},function(){toast("Seleccioná el texto y copialo");});}catch(e){toast("Seleccioná el texto y copialo");}};});
   app.querySelectorAll("[data-reset]").forEach(function(b){b.onclick=function(){ if(b.dataset.arm){S.log={};S.fin={};save();toast("Registro borrado");render();} else {b.dataset.arm="1";b.textContent="Tocá otra vez para confirmar";} };});
 }
+var lastFocus=null;
+function openInfo(id){
+  var e=EX.filter(function(x){return x.id===id;})[0]; if(!e)return;
+  var ns=setsFor(e,S.week), rr=rirFor(e,S.week);
+  var h='<div class="ph"><h3 id="sh-t">'+e.n+'</h3><button type="button" class="x" id="shx" aria-label="Cerrar">✕</button></div>';
+  h+='<div class="today">Esta semana: '+(e.cardio?ns+' rondas · '+e.reps:ns+' × '+e.reps+(rr!=="—"?' · RIR '+rr:'')+' · descanso '+e.rest)+'</div>';
+  h+='<div><h4>Qué trabajás</h4><p>'+e.m+'</p></div><div><h4>Paso a paso</h4><ol>'+e.how.map(function(x){return "<li>"+x+"</li>";}).join("")+'</ol></div>';
+  h+='<div><h4>Qué tenés que sentir</h4><p>'+e.feel+'</p></div><div><h4>Errores comunes</h4><p>'+e.err+'</p></div>';
+  h+='<div><h4>Si está ocupado o no hay</h4><p>'+e.alt+'. Son reemplazos, no ejercicios extra.</p></div><div><h4>Tip</h4><p>'+e.tip+'</p></div>';
+  h+='<a class="vid" href="https://www.youtube.com/results?search_query='+encodeURIComponent(e.q)+'" target="_blank" rel="noopener">▶ Buscar video de técnica</a>';
+  var sh=document.getElementById("sheet"),pn=document.getElementById("panel"); pn.innerHTML=h; pn.scrollTop=0; sh.className="on"; lastFocus=document.activeElement;
+  document.getElementById("shx").onclick=closeInfo; document.getElementById("shx").focus();
+}
+function closeInfo(){document.getElementById("sheet").className="";try{if(lastFocus)lastFocus.focus();}catch(e){}}
+document.getElementById("sheet").addEventListener("click",function(ev){if(ev.target===this)closeInfo();});
+document.addEventListener("keydown",function(ev){if(ev.key==="Escape")closeInfo();});
 function refreshProgress(){var list=visibleEx(S.sid),tot=0,dn=0;list.forEach(function(e){getLog(e).forEach(function(x){tot++;if(x.done)dn++;});});
   var p=document.getElementById("prog"); if(p)p.textContent=dn+" de "+tot+" series hechas"; var i=document.querySelector(".bar i"); if(i)i.style.width=(tot?Math.round(dn/tot*100):0)+"%";}
 function go(v){view=v;try{history.replaceState(null,"","#"+v);}catch(e){} render();window.scrollTo(0,0);}
