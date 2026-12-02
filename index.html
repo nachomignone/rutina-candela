@@ -224,13 +224,13 @@ nav.tabs button[aria-current="page"]{color:var(--pitch)}
 <script>
 /* ---------- DATA ---------- */
 var SESS = {
-  ua:{name:"Upper A", focus:"Espalda + pecho", dur:"50–60 min", day:"Lunes", blurb:"Tirones verticales y empujes de pecho, con hombros y brazos al final. Es la sesión que más pesa en el objetivo de desarrollar el torso.",
+  ua:{name:"Upper A", focus:"Espalda + pecho + hombros", dur:"40–45 min", day:"Lunes", blurb:"Cinco ejercicios: dos superseries de tirón y empuje, y un press inclinado al final. Las superseries alternan músculos que no compiten, así descansás uno mientras trabaja el otro.",
       warm:["5–7 min de cinta o bici suave, sin llegar a cansarte.","Rotaciones de hombro con banda o sin peso: 10 hacia cada lado.","Apertura de banda: con una banda elástica, estirá los brazos al frente y abrilos hacia los costados. 15 repeticiones.","Gato-camello: apoyada en manos y rodillas, redondeá y arqueá la espalda despacio. 8 repeticiones.","Aproximación: 1–3 series del primer ejercicio, subiendo el peso de a poco. No cuentan como series de trabajo."]},
-  la:{name:"Lower A", focus:"Cuádriceps + glúteos + cadera lateral", dur:"45–55 min", day:"Martes", blurb:"Piernas y glúteos con carga firme, más trabajo de la cara interna y externa de la cadera para que quede estable y fuerte.",
+  la:{name:"Lower A", focus:"Cuádriceps + glúteos + cadera lateral", dur:"40–45 min", day:"Martes", blurb:"Cinco ejercicios: tres grandes de piernas y glúteos con carga firme, y una superserie de cadera y abdomen para cerrar.",
       warm:["5–7 min de cinta o bici suave.","Puente de glúteos: acostada boca arriba, subí la cadera apretando los glúteos. 12 repeticiones.","Sentadilla sin peso: 10 repeticiones.","Caminata lateral: con una banda elástica en las rodillas, 10 pasos hacia cada lado.","Aproximación: 1–3 series de la sentadilla, subiendo el peso de a poco."]},
-  ub:{name:"Upper B", focus:"Espalda + hombros + brazos", dur:"50–60 min", day:"Jueves", blurb:"Segunda dosis de torso: tirones horizontales, press de hombros y más brazos. Los hombros pasan a ser los protagonistas.",
+  ub:{name:"Upper B", focus:"Espalda + hombros + pecho + bíceps", dur:"40–45 min", day:"Jueves", blurb:"Cinco ejercicios: dos superseries de tirón y empuje, y un curl martillo al final. Completa el volumen semanal de espalda, hombros y pecho.",
       warm:["5–7 min de cinta o bici suave.","Rotaciones de hombro: 10 hacia cada lado.","Apertura de banda: con una banda elástica, estirá los brazos al frente y abrilos hacia los costados. 15 repeticiones.","Remo con banda liviana: 12 repeticiones.","Aproximación: 1–3 series del primer ejercicio, subiendo el peso de a poco."]},
-  lb:{name:"Lower B", focus:"Glúteos + femorales + un solo lado", dur:"45–55 min", day:"Viernes", blurb:"Parte de atrás de la pierna y trabajo de una pierna por vez, que mejora el equilibrio y la fuerza pareja entre ambos lados.",
+  lb:{name:"Lower B", focus:"Glúteos + femorales + un solo lado", dur:"40–45 min", day:"Viernes", blurb:"Cinco ejercicios: parte de atrás de la pierna, una pierna por vez para el equilibrio, y una superserie de glúteo y abdomen para cerrar.",
       warm:["5–7 min de cinta o bici suave.","Bisagra de cadera sin peso: llevá la cadera hacia atrás con la espalda recta. 10 repeticiones.","Puente de glúteos a una pierna: acostada boca arriba, subí la cadera apoyando un solo pie. 8 por lado.","Balanceo de pierna hacia adelante y atrás: 10 por lado.","Aproximación: 1–3 series del peso muerto rumano, subiendo el peso de a poco."]},
   o1:{name:"Opcional A", focus:"Torso pump + core", dur:"35–40 min", day:"Miércoles", blurb:"Para el día que vayas de más. Brazos, hombros y pecho con cargas livianas, core y, si querés, intervalos al final. Se hace sin llegar al fallo.",
       warm:["5 min de caminata o bici suave.","Rotaciones de hombro: 10 hacia cada lado.","Una serie liviana de flexiones inclinadas para entrar en calor."]},
@@ -240,38 +240,31 @@ var SESS = {
 
 /* s=series, reps, rir, rest, ess=esencial (versión express), g=superserie, from=semana desde la que aparece */
 var EX = [
- {id:"ua1",w:"25–35 kg",se:"ua",n:"Jalón al pecho (agarre neutro o medio)",ess:1,s:3,reps:"8–12",rir:"2–3",rest:"90–120 s",
+ {id:"ua1",w:"25–35 kg",se:"ua",n:"Jalón al pecho (agarre neutro o medio)",ess:1,s:3,reps:"8–12",rir:"2–3",rest:"90–120 s",g:"A",
   m:"Dorsales (los músculos anchos de la espalda) con ayuda de bíceps.",
   how:["Sentate firme con los muslos bajo el rodillo. Agarrá la barra un poco más ancha que los hombros.","Sacá pecho y llevá los codos hacia los bolsillos hasta que la barra roce la parte alta del pecho.","Subí lento, en 2–3 segundos, sin soltar la tensión."],
   feel:"Trabajo en los costados de la espalda, no en los antebrazos ni en el cuello.",err:"Tirar detrás de la nuca, balancear el torso, encoger los hombros.",
   alt:"Dominada asistida · jalón unilateral en polea",tip:"Meta a largo plazo: una dominada sin asistencia. Cuando completes 12 reps en todas las series, subí el peso.",q:"jalon al pecho tecnica"},
- {id:"ua2",w:"15–25 kg",se:"ua",n:"Press de pecho en máquina",ess:1,s:3,reps:"8–12",rir:"2–3",rest:"90–120 s",
+ {id:"ua2",w:"15–25 kg",se:"ua",n:"Press de pecho en máquina",ess:1,s:3,reps:"8–12",rir:"2–3",rest:"90–120 s",g:"A",
   m:"Pecho, tríceps y parte delantera del hombro.",
   how:["Ajustá el asiento para que las manijas queden a la altura de la mitad del pecho.","Apoyá la espalda, juntá suave los omóplatos y empujá al frente.","Bajá en 2–3 segundos hasta sentir el estiramiento del pecho."],
   feel:"El pecho hace el trabajo; los hombros acompañan sin dolor.",err:"Despegar la espalda del respaldo, bloquear los codos con fuerza, recorrido que duele.",
   alt:"Press banca con mancuernas · multipower",tip:"Mejor menos peso con buen recorrido que mucho peso con rebote."  ,q:"press de pecho en maquina tecnica"},
- {id:"ua3",w:"25–35 kg",se:"ua",n:"Remo sentado en polea",ess:1,s:3,reps:"10–12",rir:"2–3",rest:"90 s",
+ {id:"ua3",w:"25–35 kg",se:"ua",n:"Remo sentado en polea",ess:1,s:3,reps:"10–12",rir:"2–3",rest:"90 s",g:"B",
   m:"Espalda media y dorsales.",
   how:["Pies apoyados, rodillas levemente flexionadas y espalda larga.","Tirá llevando los codos hacia atrás y juntá los omóplatos al final.","Volvé estirando los brazos sin encorvarte."],
   feel:"Trabajo entre los omóplatos y en los costados de la espalda.",err:"Impulsarte con el cuerpo, subir los hombros, redondear la espalda al estirar.",
   alt:"Remo en máquina · remo con pecho apoyado",tip:"Hacé una pausa de 1 segundo con los codos atrás: se nota enseguida.",q:"remo sentado en polea tecnica"},
- {id:"ua4",w:"6–8 kg c/u",se:"ua",n:"Press inclinado con mancuernas",s:2,reps:"8–12",rir:"2–3",rest:"90 s",
-  m:"Pecho superior, hombro delantero y tríceps.",
-  how:["Banco con inclinación baja o media, de 20° a 30°.","Mancuernas a la altura del pecho alto, codos a unos 45° del cuerpo.","Empujá hacia arriba y bajá con control."],
-  feel:"Parte alta del pecho trabajando.",err:"Inclinación excesiva (se vuelve un press de hombros), rebote abajo.",
-  alt:"Press inclinado en máquina · multipower",tip:"Empezá liviana: las mancuernas piden equilibrio y se agarra el truco en dos o tres sesiones.",q:"press inclinado mancuernas tecnica"},
- {id:"ua5",w:"3–4 kg c/u",se:"ua",n:"Elevación lateral",ess:1,s:3,reps:"12–15",rir:"1–2",rest:"60 s",
+ {id:"ua5",w:"3–4 kg c/u",se:"ua",n:"Elevación lateral",ess:1,s:3,reps:"12–15",rir:"1–2",rest:"60 s",g:"B",
   m:"Deltoides medio, el que da el hombro redondeado.",
   how:["Mancuernas a los costados, codos levemente flexionados.","Subí hacia los lados hasta la altura de los hombros, como si vertieras una jarra.","Bajá lento."],
   feel:"Quemazón en el costado del hombro, no en el cuello.",err:"Balancearte, encoger los trapecios, usar demasiado peso.",
   alt:"Máquina lateral · polea unilateral",tip:"Se progresa con paciencia: pesos chicos y repeticiones limpias. Subir 1 kg ya es un avance.",q:"elevaciones laterales tecnica"},
- {id:"ua6",w:"10–15 kg",se:"ua",n:"Tríceps en polea con cuerda",s:2,reps:"10–15",rir:"2",rest:"60 s",g:"A",
-  m:"Tríceps.",how:["Codos pegados al cuerpo.","Extendé los brazos separando un poco la cuerda al final.","Volvé lento sin que se muevan los hombros."],
-  feel:"Trabajo en la parte de atrás del brazo.",err:"Abrir los codos, balancear el cuerpo.",alt:"Barra recta en polea · extensión unilateral",tip:"Hacé una serie de tríceps y enseguida una de bíceps. Después descansás.",q:"triceps polea cuerda tecnica"},
- {id:"ua7",w:"5–7 kg c/u",se:"ua",n:"Curl de bíceps con mancuernas",s:2,reps:"10–12",rir:"2",rest:"60 s",g:"A",
-  m:"Bíceps.",how:["De pie, codos pegados a los costados.","Flexioná los codos sin mover los hombros.","Bajá en 2–3 segundos."],
-  feel:"Trabajo en la parte de adelante del brazo.",err:"Impulsarte con la espalda, llevar los codos hacia adelante.",alt:"Curl en polea · curl en máquina",tip:"Si el torso se mueve, el peso es demasiado.",q:"curl biceps mancuernas tecnica"},
-
+ {id:"ua4",w:"6–8 kg c/u",se:"ua",n:"Press inclinado con mancuernas",s:3,reps:"8–12",rir:"2–3",rest:"90 s",
+  m:"Pecho superior, hombro delantero y tríceps.",
+  how:["Banco con inclinación baja o media, de 20° a 30°.","Mancuernas a la altura del pecho alto, codos a unos 45° del cuerpo.","Empujá hacia arriba y bajá con control."],
+  feel:"Parte alta del pecho trabajando.",err:"Inclinación excesiva (se vuelve un press de hombros), rebote abajo.",
+  alt:"Press inclinado en máquina · multipower",tip:"Empezá liviana: las mancuernas piden equilibrio y se agarra el truco en dos o tres sesiones.",q:"press inclinado mancuernas tecnica"},
  {id:"la1",w:"12–16 kg",se:"la",n:"Sentadilla goblet (o multipower / hack)",ess:1,s:3,reps:"8–10",rir:"2–3",rest:"120 s",
   m:"Cuádriceps y glúteos.",
   how:["Sostené una mancuerna contra el pecho. Pies al ancho de hombros, puntas apenas hacia afuera.","Bajá con el torso erguido hasta donde mantengas el control.","Empujá el piso para subir."],
@@ -282,59 +275,46 @@ var EX = [
   how:["Apoyá la parte alta de la espalda en el banco, pies firmes.","Subí la cadera hasta que el cuerpo forme una línea del hombro a la rodilla.","Terminá apretando los glúteos, sin arquear la zona lumbar. Bajá controlada."],
   feel:"Los glúteos queman, no la espalda baja.",err:"Hiperextender la espalda, despegar los pies, rebotar abajo.",
   alt:"Glute drive · puente de glúteos con mancuerna",tip:"Es un ejercicio donde se puede subir mucho el peso: usá almohadilla en la barra.",q:"hip thrust tecnica"},
- {id:"la3",w:"40–70 kg de discos",se:"la",n:"Prensa 45°",ess:1,s:2,reps:"10–12",rir:"2–3",rest:"90 s",
+ {id:"la3",w:"40–70 kg de discos",se:"la",n:"Prensa 45°",ess:1,s:3,reps:"10–12",rir:"2–3",rest:"90 s",
   m:"Cuádriceps y glúteos.",
   how:["Espalda y pelvis apoyadas en el respaldo.","Bajá la plataforma hasta un rango cómodo y empujá sin bloquear la rodilla.","Rodillas siguiendo la línea de los pies."],
   feel:"Piernas trabajando sin molestia en rodillas ni espalda baja.",err:"Despegar la pelvis, juntar las rodillas, bajar más de lo que permite la cadera.",
   alt:"Hack squat · sentadilla en multipower",tip:"Pies más abajo en la plataforma ponen más énfasis en cuádriceps.",q:"prensa 45 tecnica"},
- {id:"la4",w:"25–40 kg",se:"la",n:"Abducción de cadera en máquina",s:2,reps:"15–20",rir:"2",rest:"60 s",g:"C",
+ {id:"la4",w:"25–40 kg",se:"la",n:"Abducción de cadera en máquina",ess:1,s:3,reps:"15–20",rir:"2",rest:"60 s",g:"C",
   m:"Glúteo medio, estabilizador de la cadera.",how:["Espalda apoyada, abrí las rodillas contra la resistencia.","Hacé una pausa corta abierta.","Volvé controlando, sin dejar caer el peso."],
   feel:"Trabajo en el costado del glúteo.",err:"Rebotar, usar impulso del tronco.",alt:"Abducción en polea · caminata lateral con banda",tip:"Hacé una serie de abducción y enseguida una de aducción.",q:"abduccion cadera maquina tecnica"},
- {id:"la5",w:"25–35 kg",se:"la",n:"Aducción de cadera en máquina",s:2,reps:"12–15",rir:"2",rest:"60 s",g:"C",
-  m:"Aductores, la cara interna del muslo. Ayudan a estabilizar la cadera y las rodillas.",how:["Sentada, juntá las piernas contra la resistencia.","Hacé una pausa corta con las piernas juntas.","Abrí despacio, controlando."],
-  feel:"Trabajo en la cara interna del muslo.",err:"Abrir demasiado el rango al inicio, usar impulso.",alt:"Aducción en polea · plancha Copenhagen",tip:"Empezá con poco peso la primera semana: es una zona que no suele estar acostumbrada.",q:"aduccion cadera maquina tecnica"},
- {id:"la6",w:"15–25 kg",se:"la",n:"Crunch en polea",s:2,reps:"10–15",rir:"2–3",rest:"60 s",
+ {id:"la6",w:"15–25 kg",se:"la",n:"Crunch en polea",s:3,reps:"10–15",rir:"2–3",rest:"60 s",g:"C",
   m:"Abdomen (recto abdominal).",how:["Arrodillada frente a la polea, sostené la cuerda junto a la cabeza.","Flexioná el tronco acercando las costillas a la pelvis.","Volvé lento sin soltar la tensión."],
   feel:"Trabajo en el abdomen, no en los brazos ni en la cadera.",err:"Tirar con los brazos, convertirlo en una bisagra de cadera.",alt:"Crunch en máquina · crunch en colchoneta",tip:"Pensá en redondear la espalda, no en bajar la cabeza.",q:"crunch en polea tecnica"},
 
- {id:"ub1",w:"20–30 kg",se:"ub",n:"Remo con pecho apoyado",ess:1,s:3,reps:"8–12",rir:"2–3",rest:"90–120 s",
+ {id:"ub1",w:"20–30 kg",se:"ub",n:"Remo con pecho apoyado",ess:1,s:3,reps:"8–12",rir:"2–3",rest:"90–120 s",g:"D",
   m:"Espalda media y dorsales.",how:["Apoyá el pecho en el banco o en el pad.","Llevá los codos hacia atrás sin subir los hombros.","Volvé estirando por completo, controlada."],
   feel:"Trabajo entre los omóplatos.",err:"Despegar el pecho del apoyo, impulsarte.",alt:"Remo sentado en polea · remo en máquina",tip:"Al estar apoyada, la espalda baja descansa: podés exigir más.",q:"remo con pecho apoyado tecnica"},
- {id:"ub2",w:"6–8 kg c/u en mancuernas",se:"ub",n:"Press de hombros (máquina o mancuernas)",ess:1,s:3,reps:"8–12",rir:"2–3",rest:"90 s",
+ {id:"ub2",w:"6–8 kg c/u en mancuernas",se:"ub",n:"Press de hombros (máquina o mancuernas)",ess:1,s:3,reps:"8–12",rir:"2–3",rest:"90 s",g:"D",
   m:"Hombros, tríceps y parte alta del pecho.",how:["Ajustá el asiento: manijas a la altura de los hombros.","Empujá hacia arriba sin arquear la espalda baja, con las costillas abajo.","Bajá en 2–3 segundos."],
   feel:"Trabajo en los hombros, sin pellizco ni dolor.",err:"Arquear la espalda, subir los hombros hacia las orejas.",alt:"Press de hombros con mancuernas · landmine press",tip:"Si las mancuernas molestan al hombro, la máquina es más amigable.",q:"press de hombros maquina tecnica"},
- {id:"ub3",w:"25–35 kg",se:"ub",n:"Jalón al pecho agarre supino o neutro",ess:1,s:2,reps:"10–12",rir:"2–3",rest:"90 s",
+ {id:"ub3",w:"25–35 kg",se:"ub",n:"Jalón al pecho agarre supino o neutro",ess:1,s:3,reps:"10–12",rir:"2–3",rest:"90 s",g:"E",
   m:"Dorsales y bíceps.",how:["Agarre con las palmas hacia vos o enfrentadas.","Bajá los codos hacia los costados.","Subí controlada."],
   feel:"Trabajo en los dorsales, con ayuda del bíceps.",err:"Balancearte, no completar el recorrido.",alt:"Jalón unilateral · dominada asistida",tip:"Variar el agarre respecto del lunes cambia el estímulo sin cambiar el ejercicio.",q:"jalon agarre supino tecnica"},
- {id:"ub4",w:"15–25 kg",se:"ub",n:"Aperturas en peck deck o poleas",s:2,reps:"12–15",rir:"2",rest:"60–75 s",
+ {id:"ub4",w:"15–25 kg",se:"ub",n:"Aperturas en peck deck o poleas",ess:1,s:3,reps:"12–15",rir:"2",rest:"60–75 s",g:"E",
   m:"Pecho.",how:["Codos levemente flexionados y fijos.","Cerrá los brazos al frente, como un abrazo.","Volvé hasta sentir el estiramiento, sin forzar el hombro."],
   feel:"Estiramiento y contracción en el pecho.",err:"Estirar demasiado el hombro, flexionar y extender los codos durante el movimiento.",alt:"Aperturas con mancuernas · press de pecho liviano",tip:"Es un ejercicio para sentir el pecho: poco peso y mucho control.",q:"aperturas peck deck tecnica"},
- {id:"ub5",w:"7,5–12,5 kg",se:"ub",n:"Face pull",ess:1,s:2,reps:"12–15",rir:"2",rest:"60 s",
-  m:"Parte trasera del hombro y espalda alta. Cuida la salud del hombro.",how:["Polea a la altura de la cara, cuerda en las manos.","Tirá hacia la cara separando las manos.","Mantené los hombros bajos."],
-  feel:"Trabajo en la parte de atrás del hombro.",err:"Tirar hacia el pecho, encoger los hombros.",alt:"Pájaros en máquina · pájaros con mancuernas",tip:"Peso liviano. Si lo sentís en el cuello, bajalo.",q:"face pull tecnica"},
- {id:"ub6",w:"6–8 kg c/u",se:"ub",n:"Curl martillo",s:2,reps:"10–12",rir:"2",rest:"60 s",g:"B",
+ {id:"ub6",w:"6–8 kg c/u",se:"ub",n:"Curl martillo",s:3,reps:"10–12",rir:"2",rest:"60 s",
   m:"Bíceps y antebrazo.",how:["Mancuernas con las palmas enfrentadas.","Flexioná los codos sin moverlos.","Bajá lento."],
   feel:"Trabajo en el brazo y el antebrazo.",err:"Mover los codos, impulsarte con el torso.",alt:"Curl cuerda en polea · curl martillo alternado",tip:"Hacé una serie de curl y enseguida una de tríceps.",q:"curl martillo tecnica"},
- {id:"ub7",w:"8–12 kg",se:"ub",n:"Extensión de tríceps sobre la cabeza",s:2,reps:"10–15",rir:"2",rest:"60 s",g:"B",
-  m:"Tríceps, en especial la cabeza larga.",how:["Sostené una mancuerna o la cuerda sobre la cabeza.","Codos apuntando al frente.","Extendé y volvé lento."],
-  feel:"Estiramiento fuerte en la parte de atrás del brazo.",err:"Abrir los codos, arquear la espalda.",alt:"Extensión con cuerda hacia abajo · máquina de tríceps",tip:"Usá un rango que no moleste al hombro.",q:"extension triceps sobre cabeza tecnica"},
-
  {id:"lb1",w:"10–14 kg c/u",se:"lb",n:"Peso muerto rumano con mancuernas",ess:1,s:3,reps:"8–10",rir:"2–3",rest:"120 s",
   m:"Femorales y glúteos.",how:["Rodillas apenas flexionadas, mancuernas cerca de las piernas.","Llevá la cadera hacia atrás con la espalda neutra hasta sentir estirar atrás de los muslos.","Subí extendiendo la cadera."],
   feel:"Estiramiento atrás del muslo y glúteos.",err:"Redondear la espalda, alejar las pesas, convertirlo en sentadilla.",alt:"Rumano con barra · pull-through en polea",tip:"Mirá el movimiento de costado en el espejo.",q:"peso muerto rumano mancuernas tecnica"},
- {id:"lb2",w:"Sin peso al principio, después 4–6 kg c/u",se:"lb",n:"Sentadilla búlgara",ess:1,s:2,reps:"8–10 por pierna",rir:"2–3",rest:"90 s",
+ {id:"lb2",w:"Sin peso al principio, después 4–6 kg c/u",se:"lb",n:"Sentadilla búlgara",ess:1,s:3,reps:"8–10 por pierna",rir:"2–3",rest:"90 s",
   m:"Cuádriceps y glúteos, con equilibrio y estabilidad.",how:["Pie trasero apoyado en un banco, paso suficientemente largo.","Bajá en vertical, controlada.","Empujá con la pierna de adelante."],
   feel:"La pierna de adelante trabaja, sin dolor de rodilla.",err:"Paso demasiado corto, perder el equilibrio, rebotar.",alt:"Zancada atrás · split squat en multipower",tip:"Si te cuesta el equilibrio, apoyá una mano en una barra.",q:"sentadilla bulgara tecnica"},
  {id:"lb3",w:"20–30 kg",se:"lb",n:"Curl femoral sentado",ess:1,s:3,reps:"10–12",rir:"2–3",rest:"75–90 s",
   m:"Femorales. Clave contra lesiones en la parte de atrás del muslo.",how:["Ajustá el eje y el rodillo.","Flexioná las rodillas sin despegar la cadera del asiento.","Volvé lento, en 2–3 segundos."],
   feel:"Trabajo en la parte de atrás del muslo.",err:"Impulso, recorrido incompleto.",alt:"Curl femoral acostado · curl unilateral",tip:"La bajada lenta es lo que más fortalece.",q:"curl femoral sentado tecnica"},
- {id:"lb4",w:"5–10 kg",se:"lb",n:"Patada de glúteo en polea",s:2,reps:"12–15 por pierna",rir:"2",rest:"60 s",
+ {id:"lb4",w:"5–10 kg",se:"lb",n:"Patada de glúteo en polea",ess:1,s:3,reps:"12–15 por pierna",rir:"2",rest:"60 s",g:"F",
   m:"Glúteo mayor.",how:["Con la pelvis estable, llevá la pierna hacia atrás desde la cadera.","Hacé una pausa corta arriba.","Volvé lento."],
   feel:"Trabajo en el glúteo.",err:"Arquear la zona lumbar, rotar la pelvis.",alt:"Máquina de glúteo · extensión de cadera en banco",tip:"Movimiento corto y limpio, no hace falta subir muy alto.",q:"patada de gluteo polea tecnica"},
- {id:"lb5",w:"30–50 kg",se:"lb",n:"Gemelos en máquina",s:2,reps:"12–15",rir:"2",rest:"60 s",
-  m:"Gemelos y sóleo.",how:["Bajá el talón con control.","Subí hasta el máximo.","Pausa corta arriba."],
-  feel:"Trabajo en la pantorrilla.",err:"Rebotar, hacer recorrido corto.",alt:"Gemelos en prensa · elevación de talones de pie",tip:"Tobillos fuertes también protegen contra esguinces.",q:"gemelos en maquina tecnica"},
- {id:"lb6",w:"5–10 kg",se:"lb",n:"Pallof press",s:2,reps:"10–12 por lado",rir:"2–3",rest:"45–60 s",
+ {id:"lb6",w:"5–10 kg",se:"lb",n:"Pallof press",s:3,reps:"10–12 por lado",rir:"2–3",rest:"45–60 s",g:"F",
   m:"Core antirrotación. Mantener el tronco quieto mientras algo lo quiere girar.",how:["De costado a la polea, manos al pecho.","Estirá los brazos al frente sin dejar que el tronco rote.","Volvé al pecho."],
   feel:"Trabajo en los costados del abdomen.",err:"Girar hacia la polea, inclinarse.",alt:"Plancha lateral · press antirrotación con banda",tip:"Aprendés a mantener el tronco quieto mientras se mueven los brazos.",q:"pallof press tecnica"},
 
@@ -385,9 +365,9 @@ var EX = [
 var PHASES = {
   1:{n:"Adaptación",w:"Semanas 1 y 2",days:"4+1",sets:"2",rir:"3–4",txt:"Que el cuerpo vuelva al ritmo y se arme el hábito de ir. Técnica limpia, cero fallo y terminar con ganas de volver."},
   2:{n:"Arranque",w:"Semanas 3 y 4",days:"4+1",sets:"2–3",rir:"2–3",txt:"Los ejercicios con ★ pasan a series completas. El resto sigue en 2 series."},
-  3:{n:"Construcción",w:"Semanas 5 a 7",days:"4+1",sets:"2–3",rir:"1–3",txt:"Series completas, las que indica cada ejercicio. Subí las cargas con la doble progresión de la Guía."},
+  3:{n:"Construcción",w:"Semanas 5 a 7",days:"4+1",sets:"3",rir:"1–3",txt:"Series completas, las que indica cada ejercicio. Subí las cargas con la doble progresión de la Guía."},
   D:{n:"Descarga",w:"Semana 8",days:"4+1",sets:"2",rir:"3–4",txt:"Semana liviana para que el cuerpo asimile todo lo trabajado. Es parte del plan, no una semana perdida."},
-  4:{n:"Consolidación",w:"Semanas 9 a 12",days:"4+1",sets:"2–3",rir:"1–3",txt:"Series completas. Probá las variantes de cada ejercicio (en Cómo se hace) para no aburrirte, y en la semana 12 compará con tus marcas de la semana 1."}
+  4:{n:"Consolidación",w:"Semanas 9 a 12",days:"4+1",sets:"3",rir:"1–3",txt:"Series completas. Probá las variantes de cada ejercicio (en Cómo se hace) para no aburrirte, y en la semana 12 compará con tus marcas de la semana 1."}
 };
 var DAYS = ["Lun","Mar","Mié","Jue","Vie","Sáb","Dom"];
 
@@ -452,7 +432,7 @@ function vInicio(){
   }
   h+='<div class="day rest'+(today>=5?" today":"")+'"><span class="d">Sáb<br>Dom</span><span class="s">Descanso y recuperación</span><span></span></div></div>';
   h+='<div class="note">Plan base: lunes, martes, jueves y viernes. El miércoles es opcional: si vas, elegí el Opcional A o B. Si ese día no vas, no pasa nada.</div>';
-  h+='<div class="note">Regla de oro: <b>nunca faltes dos veces seguidas</b>. Si hay poco tiempo, activá la versión express (35 min): cuenta como sesión completa.</div>';
+  h+='<div class="note">Regla de oro: <b>nunca faltes dos veces seguidas</b>. Si hay poco tiempo, activá la versión express (25–30 min): cuenta como sesión completa.</div>';
   return h;
 }
 function vSesion(){
@@ -462,7 +442,7 @@ function vSesion(){
   ["ua","la","ub","lb","o1","o2"].forEach(function(id){h+='<button type="button" class="chip" data-sid="'+id+'" aria-pressed="'+(id===S.sid)+'">'+SESS[id].name+'</button>';});
   h+='</div>';
   var tot=0,dn=0; list.forEach(function(e){getLog(e).forEach(function(x){tot++; if(x.done)dn++;});}); save();
-  h+='<section class="shead"><div class="eyebrow">'+s.day+' · Semana '+S.week+' · '+PHASES[phase(S.week)].n+'</div><h2>'+s.name+'</h2><div class="meta"><span class="badge">'+s.focus+'</span><span class="badge">'+(S.express?"Express 35–40 min":s.dur)+'</span></div><p class="muted">'+s.blurb+'</p></section>';
+  h+='<section class="shead"><div class="eyebrow">'+s.day+' · Semana '+S.week+' · '+PHASES[phase(S.week)].n+'</div><h2>'+s.name+'</h2><div class="meta"><span class="badge">'+s.focus+'</span><span class="badge">'+(S.express?"Express 25–30 min":s.dur)+'</span></div><p class="muted">'+s.blurb+'</p></section>';
   if(isOpt) h+='<div class="note">Sesión opcional: solo si vas un día más. Si estás cansada, se saltea y no cuenta como falta.</div>';
   h+='<button type="button" class="toggle" data-express aria-pressed="'+S.express+'"><span><b>Versión express</b><br><span class="hint">Solo los ejercicios con ★. Para días de poco tiempo.</span></span><span class="sw"></span></button>';
   h+='<div><div class="bar" aria-hidden="true"><i style="width:'+(tot?Math.round(dn/tot*100):0)+'%"></i></div><div class="hint" id="prog" style="margin-top:6px">'+dn+' de '+tot+' series hechas</div></div>';
@@ -507,7 +487,7 @@ function vGuia(){
   h+=box("rec","Recuperación y comida",'<ul><li><b>Proteína:</b> apuntá a 1,6–2 g por kilo de peso al día, repartidos en 3 o 4 comidas.</li><li><b>Comer suficiente.</b> Para construir músculo hay que darle energía al cuerpo. Entrenar no es para comer de menos.</li><li><b>Dormir 7–9 horas.</b> Ahí es donde se asimila el entrenamiento.</li><li><b>Agua</b> a lo largo del día y antes de entrenar.</li></ul>');
   h+=box("stop","Cuándo frenar",'<ul><li>Dolor articular o molestia aguda: detené el ejercicio y elegí una variante tolerable.</li><li>Mareo, falta de aire fuera de lo normal o malestar: cortá la sesión.</li><li>Dos sesiones seguidas con peor rendimiento que de costumbre: hacé una semana de descarga.</li><li>Si hay poco tiempo, priorizá los ejercicios con ★. No compenses lo que salteás duplicando series.</li></ul>');
   h+=box("opinion","Tu opinión de cada ejercicio",'<p>Cuando terminás todas las series de un ejercicio, aparecen dos preguntas: <b>qué tal la dificultad</b> y <b>si sentiste el músculo trabajar</b>. También podés marcar si algo te molestó.</p><ul><li>Si te resulta fácil, la app te sugiere subir el peso.</li><li>Si dos veces seguidas no lo sentís, o si te molestó, te propone otra opción.</li><li>Desde Inicio podés mandarle el resumen a Nacho para ajustar la rutina a vos.</li></ul><p class="hint">Tus respuestas quedan en este teléfono y solo se envían si tocás el botón.</p>');
-  h+=box("evidencia","Por qué la rutina es así",'<ul><li><b>Lo que más importa es sostenerlo.</b> La guía 2026 del Colegio Americano de Medicina del Deporte (ACSM), que reunió 137 revisiones con más de 30.000 personas, concluye que el mejor programa es el que podés mantener, y que hay que adaptarlo a lo que disfrutás.</li><li><b>Unas 10 series por músculo a la semana</b> es lo que recomienda esa guía para ganar músculo. Con las 4 sesiones base, tus músculos principales reciben entre 7 y 11 series directas, más el trabajo de los ejercicios compuestos.</li><li><b>RIR 1 a 3, sin llegar al fallo.</b> La fuerza mejora parecido aunque te sobren varias repeticiones. Para el músculo conviene acercarse al límite, pero llegar al fallo no da más resultado.</li><li><b>Cambiar ejercicios no te frena.</b> En un estudio, variar los ejercicios aumentó las ganas de entrenar y dio la misma ganancia de músculo y fuerza. Por eso cada ejercicio tiene el botón ↻ para elegir otra opción.</li><li><b>Música.</b> Escuchar música que te guste hace que entrenar se disfrute más y se sienta un poco más liviano.</li><li><b>Cómo la pasás importa.</b> Sentirse bien durante el entrenamiento predice que vas a seguir yendo. Por eso la app te pregunta cómo la pasaste al final de cada sesión.</li></ul><p class="hint">Fuentes: ACSM 2026, metaanálisis sobre proximidad al fallo (2022 y 2024), estudio de variación de ejercicios (2019), metaanálisis de música y ejercicio (2020) y estudio de hábito en gimnasios (2015).</p>');
+  h+=box("evidencia","Por qué la rutina es así",'<ul><li><b>Lo que más importa es sostenerlo.</b> La guía 2026 del Colegio Americano de Medicina del Deporte (ACSM), que reunió 137 revisiones con más de 30.000 personas, concluye que el mejor programa es el que podés mantener, y que hay que adaptarlo a lo que disfrutás.</li><li><b>Unas 10 series por músculo a la semana</b> es lo que recomienda esa guía para ganar músculo. Con las 4 sesiones base, tus músculos principales reciben unas 9 a 12 series directas por semana: espalda 12, pecho 9, cuádriceps 9, glúteos 9, hombros 6 y femorales 6, más el trabajo indirecto de los ejercicios grandes. Cada sesión tiene 5 ejercicios y 15 series, y las superseries ahorran tiempo sin quitar volumen.</li><li><b>RIR 1 a 3, sin llegar al fallo.</b> La fuerza mejora parecido aunque te sobren varias repeticiones. Para el músculo conviene acercarse al límite, pero llegar al fallo no da más resultado.</li><li><b>Cambiar ejercicios no te frena.</b> En un estudio, variar los ejercicios aumentó las ganas de entrenar y dio la misma ganancia de músculo y fuerza. Por eso cada ejercicio tiene el botón ↻ para elegir otra opción.</li><li><b>Música.</b> Escuchar música que te guste hace que entrenar se disfrute más y se sienta un poco más liviano.</li><li><b>Cómo la pasás importa.</b> Sentirse bien durante el entrenamiento predice que vas a seguir yendo. Por eso la app te pregunta cómo la pasaste al final de cada sesión.</li></ul><p class="hint">Fuentes: ACSM 2026, metaanálisis sobre proximidad al fallo (2022 y 2024), estudio de variación de ejercicios (2019), metaanálisis de música y ejercicio (2020) y estudio de hábito en gimnasios (2015).</p>');
   h+=box("exp","Copia de seguridad del registro",'<p class="hint">Tu registro se guarda en este teléfono. Si borrás los datos del navegador o cambiás de celular, se pierde. Copialo de vez en cuando.</p><button type="button" class="btn2" data-export>Generar copia</button><textarea id="export" readonly aria-label="Registro" style="display:none"></textarea><button type="button" class="btn2" data-reset style="color:var(--hot)">Borrar todo mi registro</button>');
   return h;
 }
@@ -644,7 +624,7 @@ function bind(){
       b.setAttribute("aria-pressed",arr[i].done);b.textContent=arr[i].done?"✓":"";
       var shown=getLog(ex); a.classList.toggle("complete",shown.every(function(x){return x.done;}));
       refreshProgress();
-      if(arr[i].done){ timerStart(restSec(ex.rest),ex.n); } };});
+      if(arr[i].done){ var pr=visibleEx(ex.se).filter(function(x){return x.g&&x.g===ex.g;}); if(ex.g&&pr.length===2&&pr[0].id===ex.id){ toast("Sin descanso: seguí con "+exName(pr[1])); } else timerStart(restSec(ex.rest),ex.n); } };});
   });
   app.querySelectorAll("[data-export]").forEach(function(b){b.onclick=function(){var ta=document.getElementById("export"),lines=[];
     Object.keys(S.log).sort().forEach(function(k){var p=k.split("|"),ex=EX.filter(function(e){return e.id===p[1];})[0]; if(!ex)return; var s=S.log[k].filter(function(x){return x.kg!==""||x.reps!=="";}).map(function(x){return (x.kg!==""?x.kg+"kg":"")+"x"+x.reps;}).join(", "); if(s) lines.push("Sem "+p[0]+" · "+SESS[ex.se].name+" · "+ex.n+": "+s);});
