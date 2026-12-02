@@ -615,9 +615,19 @@ function sessPayload(w,sid){var series=[],ops=[];
   return {tipo:"sesion",id:"candela-"+w+"-"+sid,persona:FBWHO,fecha:S.fin[key(w,sid)]||ds(new Date()),semana:w,sesion:SESS[sid].name,disfrute:S.joy[key(w,sid)]||"",series:series,opiniones:ops};}
 function allPayloads(){var seen={},r=[];S.hist.forEach(function(h){var k=h.w+"|"+h.sid;if(seen[k]||!S.fin[key(h.w,h.sid)])return;seen[k]=1;r.push(sessPayload(h.w,h.sid));});return r;}
 /* ---------- COPIA COMPLETA, RESTAURAR Y SINCRONIZACIÓN ---------- */
-/* Dirección de la planilla de Nacho (Google Apps Script). Vacía = sincronización apagada. */
-var SYNC_URL="";
-function exportFile(){var txt=JSON.stringify({app:APPID,persona:FBWHO,exportado:new Date().toISOString(),datos:S}),name="rutina-"+APPID+"-"+ds(new Date())+".json";
+/* La dirección de la planilla y la clave NO están en el código: se cargan una vez en cada teléfono con el código de conexión. */
+var SYNC_KEY=KEY+"_sync";
+function syncCfg(){try{var c=JSON.parse(localStorage.getItem(SYNC_KEY)||"null");return (c&&c.u&&c.k)?c:null;}catch(e){return null;}}
+function parseCode(t){t=String(t||"").replace(/\s+/g,"");if(t.indexOf("RUT1.")!==0)return null;try{var b=t.slice(5).replace(/-/g,"+").replace(/_/g,"/");while(b.length%4)b+="=";var o=JSON.parse(atob(b));return (o&&o.k&&/^https:\/\/script\.google\.com\/macros\/s\/[\w-]+\/exec$/.test(o.u))?o:null;}catch(e){return null;}}
+function jsonp(url,cb){var n="__rut"+Date.now(),s=document.createElement("script"),done=false,t=setTimeout(function(){fin(null);},15000);
+  function fin(r){if(done)return;done=true;clearTimeout(t);try{delete window[n];}catch(e){window[n]=undefined;}if(s.parentNode)s.parentNode.removeChild(s);cb(r);}
+  window[n]=function(r){fin(r);};s.onerror=function(){fin(null);};s.src=url+(url.indexOf("?")<0?"?":"&")+"cb="+n;document.head.appendChild(s);}
+function connect(code,url){var c=parseCode(code);if(!c){toast("Ese código no es válido. Copialo completo.");return;}if(url)c.u=url;toast("Probando la conexión…");
+  jsonp(c.u+"?accion=probar&clave="+encodeURIComponent(c.k),function(r){
+    if(!r||!r.ok){toast(r&&r.error?"La planilla rechazó el código.":"No se pudo conectar. Revisá internet y probá de nuevo.");return;}
+    try{localStorage.setItem(SYNC_KEY,JSON.stringify({u:c.u,k:c.k}));}catch(e){}sendAll();toast("Conectada a la planilla de Nacho");render();});}
+function disconnect(){try{localStorage.removeItem(SYNC_KEY);}catch(e){}S.outbox=[];save();render();}
+function exportFile(){var d={};for(var k in S)if(k!=="outbox")d[k]=S[k];var txt=JSON.stringify({app:APPID,persona:FBWHO,exportado:new Date().toISOString(),datos:d}),name="rutina-"+APPID+"-"+ds(new Date())+".json";
   function mark(){S.lastExport=ds(new Date());save();render();}
   try{var f=new File([txt],name,{type:"application/json"});if(navigator.canShare&&navigator.canShare({files:[f]})){navigator.share({files:[f],title:"Copia de mi rutina"}).then(mark).catch(function(){});return;}}catch(e){}
   var a=document.createElement("a");a.href=URL.createObjectURL(new Blob([txt],{type:"application/json"}));a.download=name;document.body.appendChild(a);a.click();setTimeout(function(){URL.revokeObjectURL(a.href);a.remove();},1500);toast("Copia descargada");mark();}
@@ -626,14 +636,18 @@ function importFile(file){var r=new FileReader();r.onload=function(){var d;try{d
   if(!confirm("Esta copia es del "+String(d.exportado||"").slice(0,10)+" y tiene "+d.datos.hist.length+" sesiones. Reemplaza lo que hay ahora en este teléfono. ¿Seguir?"))return;
   try{localStorage.setItem(KEY+"_antes",JSON.stringify(S));localStorage.setItem(KEY,JSON.stringify(d.datos));}catch(e){toast("No se pudo guardar.");return;}
   toast("Copia restaurada");setTimeout(function(){location.reload();},600);};r.readAsText(file);}
-function backupHtml(){var le=S.lastExport;return '<p class="hint">Tu registro se guarda solo, en este teléfono. Se pierde si borrás la app, cambiás de celular o borrás los datos del navegador. Una vez por mes, guardá una copia: podés mandártela por WhatsApp, a Nacho o a Archivos.</p>'+
+function backupHtml(){var le=S.lastExport,c=syncCfg(),ob=(S.outbox||[]).length,h='<p class="hint">Tu registro se guarda solo, en este teléfono. Se pierde si borrás la app, cambiás de celular o borrás los datos del navegador. Una vez por mes, guardá una copia: podés mandártela por WhatsApp, a Nacho o a Archivos.</p>'+
   '<button type="button" class="btn2" data-xport>Guardar copia completa</button>'+(le?'<p class="hint" style="margin:6px 0 0">Última copia: '+le+'</p>':'')+
-  '<button type="button" class="btn2" data-ximport>Restaurar una copia</button><input type="file" id="impf" accept="application/json,.json" hidden>'+
-  (SYNC_URL?'<p class="hint" style="margin:10px 0 4px">Planilla de Nacho: '+((S.outbox||[]).length?(S.outbox.length+' envío(s) pendiente(s), se mandan solos cuando hay internet.'):'todo enviado'+(S.lastSync?' ('+S.lastSync.slice(0,10)+')':'')+'.')+'</p><button type="button" class="btn2" data-xsyncall>Reenviar todo el historial a la planilla</button>':'');}
-function queue(p){if(!SYNC_URL)return;S.outbox=(S.outbox||[]).filter(function(o){return o.id!==p.id;});S.outbox.push(p);save();flush();}
+  '<button type="button" class="btn2" data-ximport>Restaurar una copia</button><input type="file" id="impf" accept="application/json,.json" hidden>';
+  h+='<h4 style="margin:16px 0 4px">Planilla de Nacho</h4>';
+  if(c)h+='<p class="hint" style="margin:0 0 6px">Conectada. '+(ob?ob+' envío(s) pendiente(s): se mandan solos cuando hay internet.':'Todo enviado'+(S.lastSync?' ('+S.lastSync.slice(0,10)+')':'')+'.')+'</p><button type="button" class="btn2" data-xsyncall>Reenviar todo el historial</button><button type="button" class="btn2" data-xdisc>Desconectar este teléfono</button>';
+  else h+='<p class="hint" style="margin:0 0 6px">Si Nacho te pasó un código de conexión, pegalo acá. Cada sesión que termines le llega a su planilla. Se hace una sola vez.</p><div class="trow"><input type="text" id="xcode" placeholder="Código de conexión" aria-label="Código de conexión" autocomplete="off" autocapitalize="off" spellcheck="false"><button type="button" class="btn2" data-xconn>Conectar</button></div>';
+  return h;}
+function queue(p){if(!syncCfg())return;S.outbox=(S.outbox||[]).filter(function(o){return o.id!==p.id;});S.outbox.push(p);save();flush();}
+function sendAll(){var all=allPayloads();(S.tests||[]).forEach(function(t,i){all.push(testPayload(t,i));});all.forEach(function(p){S.outbox=(S.outbox||[]).filter(function(o){return o.id!==p.id;});S.outbox.push(p);});save();flush();}
 var FLUSHING=false;
-function flush(){if(!SYNC_URL||FLUSHING||!(S.outbox||[]).length||navigator.onLine===false)return;FLUSHING=true;var p=S.outbox[0];
-  fetch(SYNC_URL,{method:"POST",mode:"no-cors",headers:{"Content-Type":"text/plain;charset=utf-8"},body:JSON.stringify(p)})
+function flush(){var c=syncCfg();if(!c||FLUSHING||!(S.outbox||[]).length||navigator.onLine===false)return;FLUSHING=true;var p=S.outbox[0],body={clave:c.k};for(var k in p)body[k]=p[k];
+  fetch(c.u,{method:"POST",mode:"no-cors",headers:{"Content-Type":"text/plain;charset=utf-8"},body:JSON.stringify(body)})
   .then(function(){S.outbox=S.outbox.filter(function(o){return o.id!==p.id;});S.lastSync=new Date().toISOString();save();FLUSHING=false;flush();})
   .catch(function(){FLUSHING=false;});}
 function testPayload(t,i){return {tipo:"prueba",id:APPID+"-t"+i+"-"+t.d,persona:FBWHO,fecha:t.d,repeticiones:t.r};}
@@ -642,7 +656,9 @@ function opRow(e,f){return {ejercicio:e.n,dificultad:f.dif?FBL.dif[f.dif]:"",mus
 function bindData(){var app=document.getElementById("app");
   app.querySelectorAll("[data-xport]").forEach(function(b){b.onclick=exportFile;});
   app.querySelectorAll("[data-ximport]").forEach(function(b){b.onclick=function(){var i=document.getElementById("impf");i.value="";i.onchange=function(){if(i.files&&i.files[0])importFile(i.files[0]);};i.click();};});
-  app.querySelectorAll("[data-xsyncall]").forEach(function(b){b.onclick=function(){allPayloads().forEach(function(p){S.outbox=(S.outbox||[]).filter(function(o){return o.id!==p.id;});S.outbox.push(p);});(S.tests||[]).forEach(function(t,i){S.outbox.push(testPayload(t,i));});save();flush();toast("Enviando el historial…");render();};});
+  app.querySelectorAll("[data-xsyncall]").forEach(function(b){b.onclick=function(){sendAll();toast("Enviando el historial…");render();};});
+  app.querySelectorAll("[data-xdisc]").forEach(function(b){b.onclick=function(){if(confirm("¿Desconectar este teléfono de la planilla de Nacho?"))disconnect();};});
+  app.querySelectorAll("[data-xconn]").forEach(function(b){b.onclick=function(){connect(document.getElementById("xcode").value);};});
 }
 window.addEventListener("online",function(){flush();});
 document.addEventListener("visibilitychange",function(){if(document.visibilityState==="visible")flush();});
